@@ -1,0 +1,14 @@
+:root {
+	--ink: #1c1a15;
+	--shadow: 28 26 21;
+	--text-body: 16px;
+	--weight-semibold: 600;
+	--leading-body: 1.4;
+	--tracking-wide: 0.04em;
+	--space-2: 8px;
+	--radius-2: 8px;
+	--elevation-1: 0 1px 2px rgb(var(--shadow) / 12%);
+	--layer-sheet: 30;
+	--opacity-muted: 0.5;
+	--duration-quick: 150ms;
+}

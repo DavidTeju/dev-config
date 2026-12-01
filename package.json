@@ -1,10 +1,11 @@
 {
 	"name": "@davidteju/dev-config",
-	"version": "6.0.0",
+	"version": "7.0.0",
 	"description": "Shared ESLint, Oxfmt, TypeScript, and tooling configs for DavidTeju projects",
 	"type": "module",
 	"exports": {
 		"./eslint": "./eslint/config.mjs",
+		"./stylelint": "./stylelint/config.mjs",
 		"./oxfmt/base": {
 			"types": "./oxfmt/config.d.mts",
 			"default": "./oxfmt/base.mjs"
@@ -33,6 +34,7 @@
 	},
 	"files": [
 		"eslint",
+		"stylelint",
 		"oxfmt",
 		"tsconfig",
 		"vitest",
@@ -63,18 +65,20 @@
 		"eslint-plugin-unused-imports": "^4.0.0",
 		"globals": "^17.0.0",
 		"knip": "^5.0.0",
+		"postcss-html": "^2.0.1",
 		"typescript-eslint": "^8.0.0"
 	},
 	"peerDependencies": {
+		"@vitest/coverage-v8": ">=1.0.0",
+		"@vitest/eslint-plugin": ">=1.0.0",
 		"eslint": ">=9.0.0",
-		"typescript": ">=5.0.0",
 		"eslint-config-next": ">=14.0.0",
 		"eslint-plugin-svelte": ">=3.0.0",
-		"vitest": ">=1.0.0",
-		"@vitest/eslint-plugin": ">=1.0.0",
-		"@vitest/coverage-v8": ">=1.0.0",
 		"neverthrow": ">=8.0.0 <9.0.0",
-		"oxfmt": "0.79.0"
+		"oxfmt": "0.79.0",
+		"stylelint": "~18.1.0",
+		"typescript": ">=5.0.0",
+		"vitest": ">=1.0.0"
 	},
 	"peerDependenciesMeta": {
 		"eslint-config-next": {
@@ -94,6 +98,9 @@
 		},
 		"neverthrow": {
 			"optional": true
+		},
+		"stylelint": {
+			"optional": true
 		}
 	},
 	"repository": {
@@ -105,6 +112,7 @@
 		"@vitest/eslint-plugin": "~1.5.0",
 		"eslint-plugin-svelte": "3.23.1",
 		"neverthrow": "8.2.0",
+		"stylelint": "18.1.0",
 		"svelte": "5.57.3"
 	}
 }

@@ -23,6 +23,7 @@ describe('what each package ships', () => {
 	it('dev-config ships its configs and none of the result package or its own tests', async () => {
 		const files = await packed();
 		assert.ok(files.includes('eslint/config.mjs'));
+		assert.ok(files.includes('stylelint/config.mjs'));
 		assert.ok(files.includes('oxfmt/base.mjs'));
 		assert.ok(files.includes('oxfmt/config.d.mts'));
 		assert.ok(files.includes('oxfmt/svelte.mjs'));

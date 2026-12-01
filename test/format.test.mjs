@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
 import { ESLint } from 'eslint';
 import { createConfig } from '../eslint/config.mjs';
@@ -57,6 +58,18 @@ test('staged files use Oxfmt alongside ESLint', async () => {
 		assert.ok(commands.some((command) => command.startsWith('oxfmt --write')));
 		assert.ok(commands.includes('eslint --fix'));
 		assert.ok(commands.every((command) => !command.includes('prettier')));
+	}
+});
+
+test('staged Svelte and CSS files are style-linted after formatting', async () => {
+	const { default: config } = await import('../lint-staged/svelte.mjs');
+	for (const file of ['Button.svelte', 'app.css']) {
+		const commands = Object.entries(config)
+			.filter(([glob]) => path.matchesGlob(file, glob))
+			.flatMap(([, list]) => list);
+		const format = commands.findIndex((command) => command.startsWith('oxfmt --write'));
+		const style = commands.indexOf('stylelint');
+		assert.ok(format !== -1 && style > format, `${file}: ${commands.join(', ')}`);
 	}
 });
 

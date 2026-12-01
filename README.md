@@ -17,6 +17,7 @@ not with the command above.
 | Export path              | Description                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------------------- |
 | `./eslint`               | `createConfig()`: the whole ESLint flat config, for Node, SvelteKit or Next.js                      |
+| `./stylelint`            | `createConfig()`: Stylelint config that keeps colours, type, spacing and motion in token files      |
 | `./oxfmt/base`           | Base Oxfmt config (tabs, single quotes, width 100)                                                  |
 | `./oxfmt/svelte`         | Oxfmt config with Svelte and Tailwind formatting                                                    |
 | `./oxfmt/nextjs`         | Oxfmt config with Tailwind formatting                                                               |
@@ -161,6 +162,51 @@ Each message names the fix: fake timers (`vi.useFakeTimers()`, then `await vi.ad
 
 Run `npm test` to check the rules against the fixtures in `test/fixtures/project`.
 
+## Stylelint
+
+`createConfig({ tokenFiles, families })` returns a Stylelint config that keeps design values in
+token files. In every other file, a colour, font size, weight, line height, letter-spacing,
+margin, padding, gap, radius, shadow, z-index, opacity or duration must be a `var()` of a token,
+and the token must exist. Widths, heights, positions and flex values stay free, as do zero in any
+unit, `transparent`, `currentColor`, `inherit`, and an opacity of `0` or `1`. It reads CSS files
+and the `<style>` blocks of Svelte, Vue and HTML files.
+
+It also catches a raw value hidden from that check: a single number, length or duration as a
+`var()` fallback (`var(--space-2, 7px)`), a colour as a fallback, colour channels written around a
+token (`rgb(0 0 0 / var(--alpha))`), and a raw colour in a component's own custom property. It
+does not check a component's custom properties for other raw values, a fallback that is a
+keyword or expression, or a declaration that mixes a raw value with a token that has no value it
+can read (`padding: var(--runtime) 7px`).
+
+- `tokenFiles`: globs of the files that define the tokens. Only these may hold raw values.
+- `families` (default: all): `color`, `typography`, `spacing`, `radius`, `elevation`, `layers`,
+  `opacity`, `motion`. A project moving onto tokens turns them on one at a time and drops the
+  option once every family is on.
+
+```js
+// stylelint.config.mjs (SvelteKit)
+import { createConfig } from '@davidteju/dev-config/stylelint';
+
+export default createConfig({ tokenFiles: ['src/app.css', 'src/tokens.css'] });
+```
+
+A raw value that must stay needs a disable comment with its reason, or the disable itself is
+reported:
+
+```css
+/* stylelint-disable-next-line value-type-custom-property-required-list -- matches iOS's native control */
+font-size: 17px;
+```
+
+A custom property that script sets at run time (a Svelte `style:--x` directive, or
+`style.setProperty`) is unknown to the linter. Register it in a token file with
+`@property --x { syntax: '*'; inherits: true; }`, which behaves like an unregistered property.
+
+Every `tokenFiles` entry must match a file; a missing one stops Stylelint with a configuration
+error. Run it with `stylelint "src/**/*.{css,svelte}"`. Stylelint's VS Code extension also needs
+`"stylelint.validate": ["css", "svelte"]`. The token rule is experimental in Stylelint 18.1,
+which is why the peer is pinned to that minor.
+
 ## Oxfmt
 
 Install `oxfmt@0.79.0` and select a shared preset in `oxfmt.config.ts`:
@@ -242,7 +288,8 @@ The factory sets up jsdom, `@vitejs/plugin-react`, `@` path alias to `src/`, v8 
 // lint-staged.config.mjs (Next.js)
 export { default } from '@davidteju/dev-config/lint-staged/nextjs';
 
-// lint-staged.config.mjs (SvelteKit)
+// lint-staged.config.mjs (SvelteKit: also runs Stylelint on .svelte and .css files, so the
+// project needs stylelint and a stylelint.config.mjs)
 export { default } from '@davidteju/dev-config/lint-staged/svelte';
 ```
 
@@ -259,6 +306,7 @@ Optional (install only what your framework needs):
 | `@vitest/eslint-plugin` | Vitest rules in `createConfig()`                            |
 | `eslint-plugin-svelte`  | `createConfig({ framework: 'svelte' })`                     |
 | `neverthrow`            | `@davidteju/must-use-result` (projects that return Results) |
+| `stylelint` (`~18.1.0`) | `stylelint` and the SvelteKit lint-staged preset            |
 
 ## License
 
