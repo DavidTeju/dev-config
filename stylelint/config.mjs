@@ -60,7 +60,11 @@ const COLOR_FUNCTION = '(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\\(\\s*-?[\\d.]';
 const HEX = `(?<![\\w/.("'-])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\\b`;
 
 /** A colour written out in a component's own custom property, which the type check skips. */
-const RAW_COLOR = [`/${HEX}/i`, `/\\b${COLOR_FUNCTION}/i`, '/\\bcolor\\(\\s*[a-z0-9-]+\\s+-?[\\d.]/i'];
+const RAW_COLOR = [
+	`/${HEX}/i`,
+	`/\\b${COLOR_FUNCTION}/i`,
+	'/\\bcolor\\(\\s*[a-z0-9-]+\\s+-?[\\d.]/i'
+];
 
 /**
  * Raw colours the type check cannot see: channels written out around a token
@@ -120,6 +124,8 @@ export function createConfig({ tokenFiles, families = FAMILIES }) {
 		if (!properties.has('*')) {
 			ignoreProperties[type] = [`/^(?!(?:${[...properties].join('|')})$)/`];
 		}
+		// A mask reads only alpha, so its gradient's colour stops are not theme colours.
+		if (type === 'color') ignoreProperties[type] = ['/^(?:-webkit-)?mask(?:-|$)/'];
 	}
 
 	const on = (/** @type {Family} */ family) => families.includes(family);

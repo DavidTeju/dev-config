@@ -40,6 +40,8 @@
 		padding-bottom: var(--runtime-pad, calc(var(--space-2) * 2));
 		--tint-soft: rgb(var(--shadow) / 10%);
 		--columns: 3;
+		mask-image: linear-gradient(to right, transparent, #000 24px);
+		-webkit-mask-image: linear-gradient(to right, transparent, #000 24px);
 		transition: left var(--pane-slide, 0s);
 		padding-right: var(--panel-over, 0px);
 	}

@@ -168,7 +168,8 @@ Run `npm test` to check the rules against the fixtures in `test/fixtures/project
 token files. In every other file, a colour, font size, weight, line height, letter-spacing,
 margin, padding, gap, radius, shadow, z-index, opacity or duration must be a `var()` of a token,
 and the token must exist. Widths, heights, positions and flex values stay free, as do zero in any
-unit, `transparent`, `currentColor`, `inherit`, and an opacity of `0` or `1`. It reads CSS files
+unit, `transparent`, `currentColor`, `inherit`, an opacity of `0` or `1`, and a mask's colour stops
+(a mask reads only alpha). It reads CSS files
 and the `<style>` blocks of Svelte, Vue and HTML files.
 
 It also catches a raw value hidden from that check: a single number, length or duration as a

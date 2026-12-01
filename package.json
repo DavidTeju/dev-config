@@ -1,6 +1,6 @@
 {
 	"name": "@davidteju/dev-config",
-	"version": "7.0.0",
+	"version": "7.1.0",
 	"description": "Shared ESLint, Oxfmt, TypeScript, and tooling configs for DavidTeju projects",
 	"type": "module",
 	"exports": {
