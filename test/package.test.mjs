@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -22,6 +23,8 @@ async function packed(...args) {
 describe('what each package ships', () => {
 	it('dev-config ships its configs and none of the result package or its own tests', async () => {
 		const files = await packed();
+		const fast = fileURLToPath(import.meta.resolve('@davidteju/dev-config/oxlint/fast'));
+		assert.ok(files.includes(path.relative(root, fast)));
 		assert.ok(files.includes('eslint/config.mjs'));
 		assert.ok(files.includes('stylelint/config.mjs'));
 		assert.ok(files.includes('oxfmt/base.mjs'));
