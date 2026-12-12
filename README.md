@@ -17,7 +17,8 @@ not with the command above.
 | Export path              | Description                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------------------- |
 | `./eslint`               | `createConfig()`: the whole ESLint flat config, for Node, SvelteKit or Next.js                      |
-| `./oxlint/fast`          | Opt-in Oxlint correctness checks for local development                                              |
+| `./oxlint/fast`          | Correctness checks without a type checker                                                           |
+| `./oxlint/typed`         | The fast checks plus TypeScript-aware rules                                                         |
 | `./stylelint`            | `createConfig()`: Stylelint config that keeps colours, type, spacing and motion in token files      |
 | `./oxfmt/base`           | Base Oxfmt config (tabs, single quotes, width 100)                                                  |
 | `./oxfmt/svelte`         | Oxfmt config with Svelte and Tailwind formatting                                                    |
@@ -33,18 +34,32 @@ not with the command above.
 | `./lint-staged/svelte`   | lint-staged config for SvelteKit                                                                    |
 | `./lint-staged/nextjs`   | lint-staged config for Next.js                                                                      |
 
-## Fast local lint
+## Local lint with Oxlint
 
-Install `oxlint` in the consuming project. The preset was tested with 1.97.0. From a package script, run
+Install `oxlint` in the consuming project. Choose one preset in a package script.
+The typed preset also needs `oxlint-tsgolint`. The tested versions are Oxlint 1.97.0
+and oxlint-tsgolint 7.0.2009.
 
 ```sh
 oxlint -c node_modules/@davidteju/dev-config/oxlint/fast.json .
+oxlint -c node_modules/@davidteju/dev-config/oxlint/typed.json .
 ```
 
-This preset checks JavaScript and TypeScript syntax and Svelte script blocks without starting
-a type checker. It enables the core, TypeScript and Oxc correctness rules. Unused variables
-and unsafe optional chaining produce warnings because the two linters can disagree about them.
-Keep the full ESLint checks in CI for type-aware rules and Svelte templates.
+Both check JavaScript, TypeScript and Svelte script syntax. The fast preset enables the
+core, TypeScript and Oxc correctness rules. Unused variables and unsafe optional chaining
+are warnings.
+
+Use the typed preset directly with `-c` as shown. If you extend it, set
+`options.typeAware` in your root config too. Use a project with `strictNullChecks` enabled.
+The typed checks include dropped promises, awaiting non-promises, missing switch cases
+and preferring nullish coalescing. Misused promises are warnings because callbacks such as
+`Promise.finally` can legitimately return promises. It leaves intentional `void` discards,
+spreads and default assignments to the full lint policy. The preset repeats the plugin
+list because an extending config otherwise brings back Oxlint's default plugins.
+
+Keep compiler checks and full ESLint in CI. The typed backend does not cover Svelte
+component scripts or templates in the tested versions. Plain `.ts` and `.svelte.ts`
+modules do receive type-aware checks.
 
 ## Node / backend services
 

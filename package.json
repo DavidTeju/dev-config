@@ -1,11 +1,12 @@
 {
 	"name": "@davidteju/dev-config",
-	"version": "7.2.0",
+	"version": "7.3.0",
 	"description": "Shared ESLint, Oxlint, Oxfmt, TypeScript, and tooling configs for DavidTeju projects",
 	"type": "module",
 	"exports": {
 		"./eslint": "./eslint/config.mjs",
 		"./oxlint/fast": "./oxlint/fast.json",
+		"./oxlint/typed": "./oxlint/typed.json",
 		"./stylelint": "./stylelint/config.mjs",
 		"./oxfmt/base": {
 			"types": "./oxfmt/config.d.mts",
