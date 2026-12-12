@@ -1,0 +1,8 @@
+{
+	"plugins": ["typescript", "oxc"],
+	"categories": { "correctness": "error" },
+	"rules": {
+		"no-unused-vars": "warn",
+		"no-unsafe-optional-chaining": "warn"
+	}
+}

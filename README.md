@@ -1,6 +1,6 @@
 # @davidteju/dev-config
 
-Shared ESLint, Oxfmt, TypeScript, Vitest, and lint-staged configs for my projects.
+Shared ESLint, Oxlint, Oxfmt, TypeScript, Vitest, and lint-staged configs for my projects.
 
 Install from GitHub:
 
@@ -17,6 +17,7 @@ not with the command above.
 | Export path              | Description                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------------------- |
 | `./eslint`               | `createConfig()`: the whole ESLint flat config, for Node, SvelteKit or Next.js                      |
+| `./oxlint/fast`          | Opt-in Oxlint correctness checks for local development                                              |
 | `./stylelint`            | `createConfig()`: Stylelint config that keeps colours, type, spacing and motion in token files      |
 | `./oxfmt/base`           | Base Oxfmt config (tabs, single quotes, width 100)                                                  |
 | `./oxfmt/svelte`         | Oxfmt config with Svelte and Tailwind formatting                                                    |
@@ -31,6 +32,19 @@ not with the command above.
 | `./lint-staged/node`     | lint-staged config for Node/TS services                                                             |
 | `./lint-staged/svelte`   | lint-staged config for SvelteKit                                                                    |
 | `./lint-staged/nextjs`   | lint-staged config for Next.js                                                                      |
+
+## Fast local lint
+
+Install `oxlint` in the consuming project. The preset was tested with 1.97.0. From a package script, run
+
+```sh
+oxlint -c node_modules/@davidteju/dev-config/oxlint/fast.json .
+```
+
+This preset checks JavaScript and TypeScript syntax and Svelte script blocks without starting
+a type checker. It enables the core, TypeScript and Oxc correctness rules. Unused variables
+and unsafe optional chaining produce warnings because the two linters can disagree about them.
+Keep the full ESLint checks in CI for type-aware rules and Svelte templates.
 
 ## Node / backend services
 
