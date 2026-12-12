@@ -35,7 +35,7 @@ not with the command above.
 
 ## Fast local lint
 
-Install `oxlint` in the consuming project. From a package script, run
+Install `oxlint` in the consuming project. The preset was tested with 1.97.0. From a package script, run
 
 ```sh
 oxlint -c node_modules/@davidteju/dev-config/oxlint/fast.json .
