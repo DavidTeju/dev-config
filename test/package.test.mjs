@@ -22,11 +22,13 @@ async function packed(...args) {
 describe('what each package ships', () => {
 	it('dev-config ships its configs and none of the result package or its own tests', async () => {
 		const files = await packed();
-		assert.ok(files.includes('oxlint/fast.json'));
-		assert.equal(
-			import.meta.resolve('@davidteju/dev-config/oxlint/fast'),
-			new URL('../oxlint/fast.json', import.meta.url).href
-		);
+		for (const preset of ['fast', 'typed']) {
+			assert.ok(files.includes(`oxlint/${preset}.json`));
+			assert.equal(
+				import.meta.resolve(`@davidteju/dev-config/oxlint/${preset}`),
+				new URL(`../oxlint/${preset}.json`, import.meta.url).href
+			);
+		}
 		assert.ok(files.includes('eslint/config.mjs'));
 		assert.ok(files.includes('stylelint/config.mjs'));
 		assert.ok(files.includes('oxfmt/base.mjs'));
