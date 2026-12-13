@@ -1,8 +1,89 @@
 {
 	"plugins": ["typescript", "oxc"],
-	"categories": { "correctness": "error" },
+	"categories": {
+		"correctness": "error"
+	},
 	"rules": {
-		"no-unused-vars": "warn",
-		"no-unsafe-optional-chaining": "warn"
-	}
+		"logical-assignment-operators": [
+			"error",
+			"always",
+			{
+				"enforceForIfStatements": true
+			}
+		],
+		"no-case-declarations": "error",
+		"no-empty": "error",
+		"no-implied-eval": "error",
+		"no-nested-ternary": "error",
+		"no-param-reassign": [
+			"error",
+			{
+				"props": false
+			}
+		],
+		"no-prototype-builtins": "error",
+		"no-regex-spaces": "error",
+		"no-unsafe-optional-chaining": "warn",
+		"no-unused-vars": [
+			"error",
+			{
+				"argsIgnorePattern": "^_"
+			}
+		],
+		"no-var": "error",
+		"prefer-const": "error",
+		"prefer-regex-literals": "error",
+		"prefer-rest-params": "error",
+		"prefer-spread": "error",
+		"preserve-caught-error": "error",
+		"typescript/ban-ts-comment": "error",
+		"typescript/consistent-type-imports": "error",
+		"typescript/no-empty-object-type": "error",
+		"typescript/no-namespace": "error",
+		"typescript/no-require-imports": "error",
+		"typescript/no-unnecessary-type-constraint": "error",
+		"typescript/no-unsafe-function-type": "error",
+		"@stylistic/padding-line-between-statements": [
+			"error",
+			{
+				"blankLine": "always",
+				"prev": "if",
+				"next": "*"
+			},
+			{
+				"blankLine": "any",
+				"prev": "if",
+				"next": "if"
+			},
+			{
+				"blankLine": "always",
+				"prev": "*",
+				"next": "return"
+			},
+			{
+				"blankLine": "always",
+				"prev": "*",
+				"next": ["function", "class", "interface", "type", "export"]
+			},
+			{
+				"blankLine": "always",
+				"prev": ["function", "class", "interface", "type", "export"],
+				"next": "*"
+			},
+			{
+				"blankLine": "any",
+				"prev": "function-overload",
+				"next": ["function-overload", "function"]
+			}
+		]
+	},
+	"jsPlugins": ["@stylistic/eslint-plugin"],
+	"overrides": [
+		{
+			"files": ["**/scripts/**/*.ts"],
+			"rules": {
+				"no-nested-ternary": "off"
+			}
+		}
+	]
 }

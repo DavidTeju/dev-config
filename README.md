@@ -17,7 +17,7 @@ not with the command above.
 | Export path              | Description                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------------------- |
 | `./eslint`               | `createConfig()`: the whole ESLint flat config, for Node, SvelteKit or Next.js                      |
-| `./oxlint/fast`          | Correctness checks without a type checker                                                           |
+| `./oxlint/fast`          | Syntax and style checks without a type checker                                                      |
 | `./oxlint/typed`         | The fast checks plus TypeScript-aware rules                                                         |
 | `./stylelint`            | `createConfig()`: Stylelint config that keeps colours, type, spacing and motion in token files      |
 | `./oxfmt/base`           | Base Oxfmt config (tabs, single quotes, width 100)                                                  |
@@ -45,9 +45,11 @@ oxlint -c node_modules/@davidteju/dev-config/oxlint/fast.json .
 oxlint -c node_modules/@davidteju/dev-config/oxlint/typed.json .
 ```
 
-Both check JavaScript, TypeScript and Svelte script syntax. The fast preset enables the
-core, TypeScript and Oxc correctness rules. Unused variables and unsafe optional chaining
-are warnings.
+Both check JavaScript, TypeScript and Svelte scripts. The fast preset runs native correctness
+and code-quality rules, including unused bindings (prefix unused parameters with `_`), nested
+ternaries (except in TypeScript CLI scripts), parameter reassignment and type-only imports.
+It runs Stylistic’s statement spacing rule with the same options as ESLint. Unsafe optional
+chaining remains a warning.
 
 Use the typed preset directly with `-c` as shown. If you extend it, set
 `options.typeAware` in your root config too. Use a project with `strictNullChecks` enabled.

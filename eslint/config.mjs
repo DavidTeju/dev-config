@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import fast from '../oxlint/fast.json' with { type: 'json' };
 import stylistic from '@stylistic/eslint-plugin';
 import ts from 'typescript-eslint';
 import prettierConfig from 'eslint-config-prettier';
@@ -20,23 +21,7 @@ import { noThrow } from './rules/no-throw.mjs';
 import { pollTimeoutFloor } from './rules/poll-timeout-floor.mjs';
 import { loadVitestPlugin } from './vitest-plugin.mjs';
 
-const statementPadding = [
-	'error',
-	{ blankLine: 'always', prev: 'if', next: '*' },
-	{ blankLine: 'any', prev: 'if', next: 'if' },
-	{ blankLine: 'always', prev: '*', next: 'return' },
-	{
-		blankLine: 'always',
-		prev: '*',
-		next: ['function', 'class', 'interface', 'type', 'export']
-	},
-	{
-		blankLine: 'always',
-		prev: ['function', 'class', 'interface', 'type', 'export'],
-		next: '*'
-	},
-	{ blankLine: 'any', prev: 'function-overload', next: ['function-overload', 'function'] }
-];
+const statementPadding = fast.rules['@stylistic/padding-line-between-statements'];
 
 /** Glob patterns that identify test and benchmark files. */
 const testFilePatterns = [
@@ -248,7 +233,7 @@ export async function createConfig(options = {}) {
 			// Unused imports (auto-fixable) + unused vars
 			'@typescript-eslint/no-unused-vars': 'off',
 			'unused-imports/no-unused-imports': 'error',
-			'unused-imports/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+			'unused-imports/no-unused-vars': fast.rules['no-unused-vars'],
 
 			// SonarJS tuning (recommended rules are already on via base config)
 			'sonarjs/cognitive-complexity': ['warn', 15],
@@ -267,7 +252,7 @@ export async function createConfig(options = {}) {
 			// Code quality
 			complexity: ['warn', { max: 15 }],
 			'no-nested-ternary': 'error',
-			'no-param-reassign': ['error', { props: false }],
+			'no-param-reassign': fast.rules['no-param-reassign'],
 			'no-console': ['warn', { allow: ['warn', 'error'] }],
 			// A caught error is read: reported, wrapped or branched on, never dropped. Type
 			// information adds the neverthrow cases (unwrapOr, orElse, match, mapErr).
@@ -305,13 +290,7 @@ export async function createConfig(options = {}) {
 				'@typescript-eslint/no-deprecated': 'warn',
 				'@typescript-eslint/prefer-nullish-coalescing': 'error',
 				'@typescript-eslint/prefer-optional-chain': 'warn',
-				'logical-assignment-operators': [
-					'error',
-					'always',
-					{
-						enforceForIfStatements: true
-					}
-				]
+				'logical-assignment-operators': fast.rules['logical-assignment-operators']
 			}
 		});
 	}
