@@ -1,6 +1,6 @@
 {
 	"extends": ["./fast.json"],
-	"plugins": ["typescript", "oxc"],
+	"plugins": ["typescript", "oxc", "import"],
 	"options": { "typeAware": true },
 	"rules": {
 		"typescript/no-meaningless-void-operator": "off",

@@ -1,9 +1,20 @@
 {
-	"plugins": ["typescript", "oxc"],
+	"plugins": ["typescript", "oxc", "import"],
 	"categories": {
 		"correctness": "error"
 	},
+	"settings": {
+		"node": {
+			"version": ">=24.0.0"
+		}
+	},
 	"rules": {
+		"complexity": [
+			"warn",
+			{
+				"max": 15
+			}
+		],
 		"logical-assignment-operators": [
 			"error",
 			"always",
@@ -11,9 +22,27 @@
 				"enforceForIfStatements": true
 			}
 		],
+		"no-array-constructor": "error",
 		"no-case-declarations": "error",
+		"no-console": [
+			"warn",
+			{
+				"allow": ["warn", "error"]
+			}
+		],
 		"no-empty": "error",
+		"no-empty-character-class": "off",
 		"no-implied-eval": "error",
+		"no-invalid-regexp": "off",
+		"no-magic-numbers": [
+			"error",
+			{
+				"detectObjects": false,
+				"enforceConst": true,
+				"ignore": [0, 1, -1, 2],
+				"ignoreArrayIndexes": true
+			}
+		],
 		"no-nested-ternary": "error",
 		"no-param-reassign": [
 			"error",
@@ -30,19 +59,62 @@
 				"argsIgnorePattern": "^_"
 			}
 		],
+		"no-useless-backreference": "off",
 		"no-var": "error",
 		"prefer-const": "error",
 		"prefer-regex-literals": "error",
 		"prefer-rest-params": "error",
 		"prefer-spread": "error",
 		"preserve-caught-error": "error",
+		"import/default": "error",
+		"import/export": "error",
+		"import/namespace": "error",
+		"import/no-cycle": [
+			"error",
+			{
+				"maxDepth": 5
+			}
+		],
+		"import/no-duplicates": "warn",
+		"import/no-named-as-default": "warn",
+		"import/no-named-as-default-member": "warn",
+		"import/no-self-import": "error",
 		"typescript/ban-ts-comment": "error",
+		"typescript/consistent-type-assertions": [
+			"error",
+			{
+				"assertionStyle": "never"
+			}
+		],
 		"typescript/consistent-type-imports": "error",
 		"typescript/no-empty-object-type": "error",
+		"typescript/no-explicit-any": "error",
 		"typescript/no-namespace": "error",
+		"typescript/no-non-null-assertion": "error",
 		"typescript/no-require-imports": "error",
 		"typescript/no-unnecessary-type-constraint": "error",
 		"typescript/no-unsafe-function-type": "error",
+		"@davidteju/no-ignored-error": "error",
+		"@stylistic/lines-between-class-members": [
+			"error",
+			{
+				"enforce": [
+					{
+						"blankLine": "always",
+						"prev": "*",
+						"next": "method"
+					},
+					{
+						"blankLine": "always",
+						"prev": "method",
+						"next": "*"
+					}
+				]
+			},
+			{
+				"exceptAfterOverload": true
+			}
+		],
 		"@stylistic/padding-line-between-statements": [
 			"error",
 			{
@@ -75,14 +147,171 @@
 				"prev": "function-overload",
 				"next": ["function-overload", "function"]
 			}
-		]
+		],
+		"n/hashbang": "error",
+		"n/no-deprecated-api": "error",
+		"n/no-exports-assign": "error",
+		"n/no-extraneous-import": "error",
+		"n/no-extraneous-require": "error",
+		"n/no-process-exit": "error",
+		"n/no-unpublished-bin": "error",
+		"n/no-unpublished-import": "error",
+		"n/no-unpublished-require": "error",
+		"n/no-unsupported-features/es-builtins": "error",
+		"n/no-unsupported-features/es-syntax": [
+			"error",
+			{
+				"ignores": ["modules"]
+			}
+		],
+		"n/process-exit-as-throw": "error",
+		"regexp/confusing-quantifier": "warn",
+		"regexp/control-character-escape": "error",
+		"regexp/match-any": "error",
+		"regexp/negation": "error",
+		"regexp/no-contradiction-with-assertion": "error",
+		"regexp/no-dupe-characters-character-class": "error",
+		"regexp/no-dupe-disjunctions": "error",
+		"regexp/no-empty-alternative": "warn",
+		"regexp/no-empty-capturing-group": "error",
+		"regexp/no-empty-character-class": "error",
+		"regexp/no-empty-group": "error",
+		"regexp/no-empty-lookarounds-assertion": "error",
+		"regexp/no-empty-string-literal": "error",
+		"regexp/no-escape-backspace": "error",
+		"regexp/no-extra-lookaround-assertions": "error",
+		"regexp/no-invalid-regexp": "error",
+		"regexp/no-invisible-character": "error",
+		"regexp/no-lazy-ends": "warn",
+		"regexp/no-legacy-features": "error",
+		"regexp/no-misleading-capturing-group": "error",
+		"regexp/no-misleading-unicode-character": "error",
+		"regexp/no-missing-g-flag": "error",
+		"regexp/no-non-standard-flag": "error",
+		"regexp/no-obscure-range": "error",
+		"regexp/no-optional-assertion": "error",
+		"regexp/no-potentially-useless-backreference": "warn",
+		"regexp/no-super-linear-backtracking": "error",
+		"regexp/no-trivially-nested-assertion": "error",
+		"regexp/no-trivially-nested-quantifier": "error",
+		"regexp/no-unused-capturing-group": "error",
+		"regexp/no-useless-assertions": "error",
+		"regexp/no-useless-backreference": "error",
+		"regexp/no-useless-character-class": "error",
+		"regexp/no-useless-dollar-replacements": "error",
+		"regexp/no-useless-escape": "error",
+		"regexp/no-useless-flag": "warn",
+		"regexp/no-useless-lazy": "error",
+		"regexp/no-useless-non-capturing-group": "error",
+		"regexp/no-useless-quantifier": "error",
+		"regexp/no-useless-range": "error",
+		"regexp/no-useless-set-operand": "error",
+		"regexp/no-useless-string-literal": "error",
+		"regexp/no-useless-two-nums-quantifier": "error",
+		"regexp/no-zero-quantifier": "error",
+		"regexp/optimal-lookaround-quantifier": "warn",
+		"regexp/optimal-quantifier-concatenation": "error",
+		"regexp/prefer-character-class": "error",
+		"regexp/prefer-d": "error",
+		"regexp/prefer-plus-quantifier": "error",
+		"regexp/prefer-predefined-assertion": "error",
+		"regexp/prefer-question-quantifier": "error",
+		"regexp/prefer-range": "error",
+		"regexp/prefer-set-operation": "error",
+		"regexp/prefer-star-quantifier": "error",
+		"regexp/prefer-unicode-codepoint-escapes": "error",
+		"regexp/prefer-w": "error",
+		"regexp/simplify-set-operations": "error",
+		"regexp/sort-flags": "error",
+		"regexp/strict": "error",
+		"regexp/use-ignore-case": "error"
 	},
-	"jsPlugins": ["@stylistic/eslint-plugin"],
+	"jsPlugins": [
+		"@stylistic/eslint-plugin",
+		{
+			"name": "vitest-eslint",
+			"specifier": "@vitest/eslint-plugin"
+		},
+		"eslint-plugin-no-only-tests",
+		"eslint-plugin-regexp",
+		"eslint-plugin-n",
+		"./own-plugin.mjs"
+	],
 	"overrides": [
+		{
+			"files": ["**/*.d.ts"],
+			"rules": {
+				"no-magic-numbers": "off"
+			}
+		},
+		{
+			"files": ["**/test/**/*.{ts,tsx}", "**/tests/**/*.{ts,tsx}", "**/e2e/**/*.{ts,tsx}"],
+			"rules": {
+				"typescript/consistent-type-assertions": "off"
+			}
+		},
+		{
+			"files": ["**/src/**/*.{ts,tsx}"],
+			"rules": {
+				"typescript/consistent-type-assertions": [
+					"error",
+					{
+						"assertionStyle": "never"
+					}
+				]
+			}
+		},
+		{
+			"files": ["**/src/test/**/*.{ts,tsx}", "**/src/tests/**/*.{ts,tsx}"],
+			"rules": {
+				"typescript/consistent-type-assertions": "off"
+			}
+		},
+		{
+			"files": ["**/unchecked.{ts,tsx}"],
+			"rules": {
+				"typescript/consistent-type-assertions": [
+					"error",
+					{
+						"assertionStyle": "as"
+					}
+				]
+			}
+		},
+		{
+			"files": [
+				"**/__tests__/**/*.{ts,tsx}",
+				"**/*.{test,spec}.{ts,tsx}",
+				"**/benchmark/**/*.{ts,tsx}"
+			],
+			"rules": {
+				"typescript/no-non-null-assertion": "off",
+				"typescript/no-explicit-any": "off",
+				"typescript/consistent-type-assertions": "off",
+				"no-console": "off",
+				"no-magic-numbers": "off",
+				"import/no-cycle": "off",
+				"vitest-eslint/expect-expect": "error",
+				"vitest-eslint/no-conditional-in-test": "error",
+				"vitest-eslint/no-conditional-expect": "error",
+				"vitest-eslint/no-disabled-tests": "error",
+				"no-only-tests/no-only-tests": "error",
+				"@davidteju/no-fixed-sleep": "error",
+				"@davidteju/poll-timeout-floor": "error",
+				"@davidteju/no-elapsed-time-assertion": "error",
+				"@davidteju/no-exact-timer-count": "error"
+			}
+		},
 		{
 			"files": ["**/scripts/**/*.ts"],
 			"rules": {
-				"no-nested-ternary": "off"
+				"no-console": "off",
+				"typescript/no-non-null-assertion": "off",
+				"no-nested-ternary": "off",
+				"complexity": "off",
+				"no-magic-numbers": "off",
+				"import/no-cycle": "off",
+				"n/no-process-exit": "off"
 			}
 		}
 	]

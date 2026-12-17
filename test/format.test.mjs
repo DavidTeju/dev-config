@@ -14,15 +14,20 @@ test('ESLint leaves formatting to the formatter while retaining declaration spac
 	const config = await lint.calculateConfigForFile('example.ts');
 	assert.equal(config.plugins.prettier, undefined);
 	assert.equal(config.rules['prettier/prettier'], undefined);
-	const [result] = await lint.lintText('export const first=1;\nexport const second=2;\n', {
-		filePath: 'example.ts'
-	});
+	assert.equal(config.rules['import-x/order'], undefined);
+	const [result] = await lint.lintText(
+		"import b from './b.ts';\nimport a from './a.ts';\nexport const first=1;\nexport const second=2;\n",
+		{
+			filePath: 'example.ts'
+		}
+	);
 	assert.ok(
 		result.messages.some(({ ruleId }) => ruleId === '@stylistic/padding-line-between-statements')
 	);
+	assert.ok(!result.messages.some(({ ruleId }) => ruleId === 'import-x/order'));
 });
 
-test('shared Oxfmt presets format TypeScript, Svelte, Markdown and JSON without sorting imports or package keys', async () => {
+test('shared Oxfmt presets format TypeScript, Svelte, Markdown and JSON, sorting imports without sorting package keys', async () => {
 	const { default: base } = await import('@davidteju/dev-config/oxfmt/base');
 	const { default: svelte } = await import('@davidteju/dev-config/oxfmt/svelte');
 	const { default: nextjs } = await import('@davidteju/dev-config/oxfmt/nextjs');
@@ -31,17 +36,17 @@ test('shared Oxfmt presets format TypeScript, Svelte, Markdown and JSON without 
 	for (const [filename, source, options, expected] of [
 		[
 			'sample.ts',
-			'import z from "z";\nimport a from "a";\nconst value={z,a};',
+			"import { local } from './types.ts';\nimport { idx } from './index.ts';\nimport { parent } from '../up.ts';\nimport { lib } from '#lib/a.ts';\nimport z from 'z';\nimport a from 'a';\nimport { join } from 'node:path';\nconst value={local,idx,parent,lib,z,a,join};",
 			base,
-			"import z from 'z';\nimport a from 'a';\nconst value = { z, a };\n"
+			"import { join } from 'node:path';\nimport a from 'a';\nimport z from 'z';\nimport { lib } from '#lib/a.ts';\nimport { parent } from '../up.ts';\nimport { idx } from './index.ts';\nimport { local } from './types.ts';\nconst value = { local, idx, parent, lib, z, a, join };\n"
 		],
 		['package.json', '{"z":1,"a":2}', base, '{\n\t"z": 1,\n\t"a": 2\n}\n'],
 		['sample.md', '#  Title\n\n-   item', base, '# Title\n\n- item\n'],
 		[
 			'sample.svelte',
-			'<script lang="ts">let name="Ori";</script><p class="text-red-500 flex">{name}</p>',
+			'<script lang="ts">import z from "z";import a from "a";let name=a+z;</script><p class="text-red-500 flex">{name}</p>',
 			svelte,
-			'<script lang="ts">\n\tlet name = \'Ori\';\n</script>\n\n<p class="flex text-red-500">{name}</p>\n'
+			'<script lang="ts">\n\timport a from \'a\';\n\timport z from \'z\';\n\tlet name = a + z;\n</script>\n\n<p class="flex text-red-500">{name}</p>\n'
 		]
 	]) {
 		const result = await format(filename, source, options);

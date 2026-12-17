@@ -1,5 +1,5 @@
-import react from '@vitejs/plugin-react';
 import path from 'path';
+import react from '@vitejs/plugin-react';
 import { POLL_TIMEOUT_FLOOR_MS } from './poll-floor.mjs';
 
 /**
