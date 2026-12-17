@@ -23,6 +23,13 @@ import { loadVitestPlugin } from './vitest-plugin.mjs';
 
 const statementPadding = fast.rules['@stylistic/padding-line-between-statements'];
 
+/** AWS CDK rules in sonarjs/recommended — off by default; repos using aws-cdk-lib can opt in. */
+const disabledSonarAwsRules = Object.fromEntries(
+	Object.keys(sonarjs.configs.recommended.rules ?? {})
+		.filter((rule) => rule.startsWith('sonarjs/aws-'))
+		.map((rule) => [rule, 'off'])
+);
+
 /** Glob patterns that identify test and benchmark files. */
 const testFilePatterns = [
 	'**/__tests__/**/*.{ts,tsx}',
@@ -220,11 +227,20 @@ export async function createConfig(options = {}) {
 			'unused-imports/no-unused-vars': fast.rules['no-unused-vars'],
 
 			// SonarJS tuning (recommended rules are already on via base config)
+			...disabledSonarAwsRules,
 			'sonarjs/cognitive-complexity': ['warn', 15],
 			'sonarjs/no-duplicate-string': ['warn', { threshold: 4 }],
 			// `void` is how code discards on purpose: a Result (must-use-result), a promise
 			// (no-floating-promises), or a read that Svelte 5's $effect tracks as a dependency.
 			'sonarjs/void-use': 'off',
+			// Covered faster by @typescript-eslint/no-deprecated, vitest/*, no-only-tests and unused-imports/*.
+			'sonarjs/deprecation': 'off',
+			'sonarjs/assertions-in-tests': 'off',
+			'sonarjs/assertions-in-test-cases': 'off',
+			'sonarjs/explicit-test-skip': 'off',
+			'sonarjs/no-exclusive-tests': 'off',
+			'sonarjs/unused-import': 'off',
+			'sonarjs/no-unused-vars': 'off',
 
 			// TypeScript strictness
 			'@typescript-eslint/consistent-type-imports': 'error',

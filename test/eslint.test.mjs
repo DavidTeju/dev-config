@@ -290,3 +290,45 @@ describe('clock rules without type information', () => {
 		);
 	});
 });
+
+describe('SonarJS pruning', () => {
+	it('disables AWS CDK rules and rules already covered by faster plugins', async () => {
+		const eslint = new ESLint({
+			cwd: project,
+			overrideConfigFile: true,
+			overrideConfig: await createConfig()
+		});
+		const srcConfig = await eslint.calculateConfigForFile('src/cast.ts');
+		const testConfig = await eslint.calculateConfigForFile('src/throws.test.ts');
+		const isOff = (entry) =>
+			entry === undefined ||
+			entry === 'off' ||
+			entry === 0 ||
+			(Array.isArray(entry) && (entry[0] === 'off' || entry[0] === 0));
+
+		const activeAws = Object.entries(srcConfig.rules)
+			.filter(([rule, entry]) => rule.startsWith('sonarjs/aws-') && !isOff(entry))
+			.map(([rule]) => rule);
+		assert.deepEqual(activeAws, []);
+
+		for (const rule of [
+			'sonarjs/deprecation',
+			'sonarjs/assertions-in-tests',
+			'sonarjs/assertions-in-test-cases',
+			'sonarjs/explicit-test-skip',
+			'sonarjs/no-exclusive-tests',
+			'sonarjs/unused-import',
+			'sonarjs/no-unused-vars'
+		]) {
+			assert.ok(isOff(srcConfig.rules[rule]), `${rule} should be off on source files`);
+			assert.ok(isOff(testConfig.rules[rule]), `${rule} should be off on test files`);
+		}
+
+		// Faster equivalents stay active.
+		assert.ok(!isOff(srcConfig.rules['@typescript-eslint/no-deprecated']));
+		assert.ok(!isOff(srcConfig.rules['unused-imports/no-unused-imports']));
+		assert.ok(!isOff(testConfig.rules['vitest/expect-expect']));
+		assert.ok(!isOff(testConfig.rules['vitest/no-disabled-tests']));
+		assert.ok(!isOff(testConfig.rules['no-only-tests/no-only-tests']));
+	});
+});
