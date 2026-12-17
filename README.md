@@ -58,10 +58,13 @@ rules (`no-ignored-error`, `no-fixed-sleep`, `poll-timeout-floor`, `no-elapsed-t
 
 Use the typed preset directly with `-c` as shown. If you extend it, set
 `options.typeAware` in your root config too. Use a project with `strictNullChecks` enabled.
-The typed checks include dropped promises, awaiting non-promises, missing switch cases
-and preferring nullish coalescing. Misused promises are warnings because callbacks such as
-`Promise.finally` can legitimately return promises. It leaves intentional `void` discards,
-spreads and default assignments to the full lint policy. The preset repeats the plugin
+The typed preset covers the built-in type-aware `@typescript-eslint/*` rules from `createConfig()`
+(dropped promises, awaiting non-promises, unsafe `any` flows, unnecessary type assertions and
+conditions, missing switch cases, deprecated symbols, `require-await`, `only-throw-error`,
+`prefer-promise-reject-errors`, `restrict-plus-operands`, nullish coalescing and optional
+chaining), with the same test-file relaxations as ESLint. Misused promises are warnings because
+callbacks such as `Promise.finally` can legitimately return promises. It leaves intentional `void`
+discards, spreads and default assignments to the full lint policy. The preset repeats the plugin
 list because an extending config otherwise brings back Oxlint's default plugins.
 
 Keep compiler checks and full ESLint in CI. The typed backend does not cover Svelte

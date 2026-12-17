@@ -11,6 +11,40 @@
 			"error",
 			{ "considerDefaultExhaustiveForUnions": true }
 		],
-		"typescript/prefer-nullish-coalescing": "error"
-	}
+		"typescript/prefer-nullish-coalescing": "error",
+		"typescript/no-unsafe-argument": "error",
+		"typescript/no-unsafe-assignment": "error",
+		"typescript/no-unsafe-call": "error",
+		"typescript/no-unsafe-enum-comparison": "error",
+		"typescript/no-unsafe-member-access": "error",
+		"typescript/no-unsafe-return": "error",
+		"typescript/no-unnecessary-type-assertion": "error",
+		"typescript/only-throw-error": "error",
+		"typescript/prefer-promise-reject-errors": "error",
+		"typescript/require-await": "error",
+		"typescript/restrict-plus-operands": "error",
+		"typescript/no-deprecated": "warn",
+		"typescript/no-unnecessary-condition": "warn",
+		"typescript/prefer-optional-chain": "warn"
+	},
+	"overrides": [
+		{
+			"files": [
+				"**/__tests__/**/*.{ts,tsx}",
+				"**/*.{test,spec}.{ts,tsx}",
+				"**/benchmark/**/*.{ts,tsx}"
+			],
+			"rules": {
+				"typescript/no-unsafe-argument": "off",
+				"typescript/no-unsafe-assignment": "off",
+				"typescript/no-unsafe-call": "off",
+				"typescript/no-unsafe-member-access": "off",
+				"typescript/no-unsafe-return": "off",
+				"typescript/no-unnecessary-condition": "off",
+				"typescript/no-unnecessary-type-assertion": "off",
+				"typescript/switch-exhaustiveness-check": "off",
+				"typescript/prefer-optional-chain": "off"
+			}
+		}
+	]
 }

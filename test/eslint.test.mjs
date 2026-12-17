@@ -316,19 +316,35 @@ describe('SonarJS pruning', () => {
 			'sonarjs/assertions-in-tests',
 			'sonarjs/assertions-in-test-cases',
 			'sonarjs/explicit-test-skip',
+			'sonarjs/no-skipped-tests',
 			'sonarjs/no-exclusive-tests',
 			'sonarjs/unused-import',
-			'sonarjs/no-unused-vars'
+			'sonarjs/no-unused-vars',
+			'sonarjs/chai-determinate-assertion',
+			'sonarjs/no-angular-bypass-sanitization',
+			'sonarjs/no-vue-bypass-sanitization',
+			'sonarjs/review-blockchain-mnemonic',
+			'sonarjs/xml-parser-xxe',
+			'sonarjs/x-powered-by',
+			'sonarjs/table-header',
+			'sonarjs/table-header-reference',
+			'sonarjs/no-table-as-layout'
 		]) {
 			assert.ok(isOff(srcConfig.rules[rule]), `${rule} should be off on source files`);
 			assert.ok(isOff(testConfig.rules[rule]), `${rule} should be off on test files`);
 		}
 
-		// Faster equivalents stay active.
+		// Faster equivalents and high-signal SonarJS checks (including test assertions) stay active.
 		assert.ok(!isOff(srcConfig.rules['@typescript-eslint/no-deprecated']));
 		assert.ok(!isOff(srcConfig.rules['unused-imports/no-unused-imports']));
+		assert.ok(!isOff(srcConfig.rules['sonarjs/no-dead-store']));
 		assert.ok(!isOff(testConfig.rules['vitest/expect-expect']));
 		assert.ok(!isOff(testConfig.rules['vitest/no-disabled-tests']));
 		assert.ok(!isOff(testConfig.rules['no-only-tests/no-only-tests']));
+		assert.ok(!isOff(testConfig.rules['sonarjs/no-incomplete-assertions']));
+		assert.ok(!isOff(testConfig.rules['sonarjs/inverted-assertion-arguments']));
+		assert.ok(!isOff(testConfig.rules['sonarjs/no-same-argument-assert']));
+		assert.ok(!isOff(testConfig.rules['sonarjs/test-check-exception']));
+		assert.ok(!isOff(testConfig.rules['sonarjs/stable-tests']));
 	});
 });

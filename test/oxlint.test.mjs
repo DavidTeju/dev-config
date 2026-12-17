@@ -85,3 +85,46 @@ it('typed preset preserves every native plugin from fast.json', () => {
 	const typed = JSON.parse(readFileSync(typedPreset, 'utf8'));
 	assert.deepEqual(typed.plugins, fast.plugins);
 });
+
+it('typed preset enables the full built-in typed TypeScript rule set and relaxes test files', () => {
+	const typed = JSON.parse(readFileSync(typedPreset, 'utf8'));
+	const expectedRules = {
+		'typescript/no-unsafe-argument': 'error',
+		'typescript/no-unsafe-assignment': 'error',
+		'typescript/no-unsafe-call': 'error',
+		'typescript/no-unsafe-enum-comparison': 'error',
+		'typescript/no-unsafe-member-access': 'error',
+		'typescript/no-unsafe-return': 'error',
+		'typescript/no-unnecessary-type-assertion': 'error',
+		'typescript/only-throw-error': 'error',
+		'typescript/prefer-promise-reject-errors': 'error',
+		'typescript/require-await': 'error',
+		'typescript/restrict-plus-operands': 'error',
+		'typescript/no-deprecated': 'warn',
+		'typescript/no-unnecessary-condition': 'warn',
+		'typescript/prefer-optional-chain': 'warn'
+	};
+
+	for (const [rule, severity] of Object.entries(expectedRules)) {
+		assert.equal(typed.rules[rule], severity, `${rule} should be ${severity}`);
+	}
+
+	const testOverride = (typed.overrides ?? []).find(
+		(entry) => Array.isArray(entry.files) && entry.files.includes('**/*.{test,spec}.{ts,tsx}')
+	);
+	assert.ok(testOverride, 'typed preset should include a test-file override');
+
+	for (const rule of [
+		'typescript/no-unsafe-argument',
+		'typescript/no-unsafe-assignment',
+		'typescript/no-unsafe-call',
+		'typescript/no-unsafe-member-access',
+		'typescript/no-unsafe-return',
+		'typescript/no-unnecessary-condition',
+		'typescript/no-unnecessary-type-assertion',
+		'typescript/switch-exhaustiveness-check',
+		'typescript/prefer-optional-chain'
+	]) {
+		assert.equal(testOverride.rules[rule], 'off', `${rule} should be off in test files`);
+	}
+});

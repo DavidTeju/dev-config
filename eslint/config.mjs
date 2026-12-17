@@ -238,9 +238,20 @@ export async function createConfig(options = {}) {
 			'sonarjs/assertions-in-tests': 'off',
 			'sonarjs/assertions-in-test-cases': 'off',
 			'sonarjs/explicit-test-skip': 'off',
+			'sonarjs/no-skipped-tests': 'off',
 			'sonarjs/no-exclusive-tests': 'off',
 			'sonarjs/unused-import': 'off',
 			'sonarjs/no-unused-vars': 'off',
+			// Framework and domain rules not used in this stack (Chai, Angular, Vue, Express, XML, blockchain, JSX tables).
+			'sonarjs/chai-determinate-assertion': 'off',
+			'sonarjs/no-angular-bypass-sanitization': 'off',
+			'sonarjs/no-vue-bypass-sanitization': 'off',
+			'sonarjs/review-blockchain-mnemonic': 'off',
+			'sonarjs/xml-parser-xxe': 'off',
+			'sonarjs/x-powered-by': 'off',
+			'sonarjs/table-header': 'off',
+			'sonarjs/table-header-reference': 'off',
+			'sonarjs/no-table-as-layout': 'off',
 
 			// TypeScript strictness
 			'@typescript-eslint/consistent-type-imports': 'error',
