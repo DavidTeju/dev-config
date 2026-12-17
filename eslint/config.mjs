@@ -23,12 +23,158 @@ import { loadVitestPlugin } from './vitest-plugin.mjs';
 
 const statementPadding = fast.rules['@stylistic/padding-line-between-statements'];
 
+const recommendedSonarRules = sonarjs.configs.recommended.rules ?? {};
+
+const disablePresentSonarRules = (rules) =>
+	Object.fromEntries(
+		rules.filter((rule) => rule in recommendedSonarRules).map((rule) => [rule, 'off'])
+	);
+
+const restorePresentSonarRules = (rules) =>
+	Object.fromEntries(
+		rules
+			.filter((rule) => rule in recommendedSonarRules)
+			.map((rule) => [rule, recommendedSonarRules[rule]])
+	);
+
 /** AWS CDK rules in sonarjs/recommended — off by default; repos using aws-cdk-lib can opt in. */
-const disabledSonarAwsRules = Object.fromEntries(
-	Object.keys(sonarjs.configs.recommended.rules ?? {})
-		.filter((rule) => rule.startsWith('sonarjs/aws-'))
-		.map((rule) => [rule, 'off'])
+const disabledSonarAwsRules = disablePresentSonarRules(
+	Object.keys(recommendedSonarRules).filter((rule) => rule.startsWith('sonarjs/aws-'))
 );
+
+/**
+ * SonarJS rules duplicated by tsc (strict: true), ESLint/@typescript-eslint/@davidteju/Oxlint,
+ * eslint-plugin-regexp, vitest/*, no-only-tests, or unused-imports/*.
+ */
+const disabledSonarDuplicateRules = disablePresentSonarRules([
+	// Duplicated by tsc (strict: true)
+	'sonarjs/argument-type',
+	'sonarjs/different-types-comparison',
+	'sonarjs/function-return-type',
+	'sonarjs/in-operator-type-error',
+	'sonarjs/new-operator-misuse',
+	'sonarjs/no-extra-arguments',
+	'sonarjs/no-implicit-global',
+	'sonarjs/no-literal-call',
+	'sonarjs/null-dereference',
+	'sonarjs/updated-const-var',
+	// Duplicated by ESLint / @typescript-eslint / @davidteju / vitest / no-only-tests / unused-imports
+	'sonarjs/assertions-in-tests',
+	'sonarjs/assertions-in-test-cases',
+	'sonarjs/code-eval',
+	'sonarjs/deprecation',
+	'sonarjs/explicit-test-skip',
+	'sonarjs/generator-without-yield',
+	'sonarjs/no-array-delete',
+	// S7059 calls isThenable on every CallExpression across the codebase; unhandled async calls in
+	// constructors are already caught by @typescript-eslint/no-floating-promises.
+	'sonarjs/no-async-constructor',
+	'sonarjs/no-delete-var',
+	'sonarjs/no-duplicate-in-composite',
+	'sonarjs/no-exclusive-tests',
+	'sonarjs/no-fallthrough',
+	'sonarjs/no-fixed-wait-in-tests',
+	'sonarjs/no-globals-shadowing',
+	'sonarjs/no-ignored-exceptions',
+	'sonarjs/no-nested-conditional',
+	'sonarjs/no-parameter-reassignment',
+	'sonarjs/no-skipped-tests',
+	'sonarjs/no-unused-vars',
+	'sonarjs/no-useless-catch',
+	'sonarjs/unused-import',
+	// Duplicated by eslint-plugin-regexp / Oxlint regexp/*
+	'sonarjs/duplicates-in-character-class',
+	'sonarjs/no-control-regex',
+	'sonarjs/no-empty-alternatives',
+	'sonarjs/no-empty-character-class',
+	'sonarjs/no-empty-group',
+	'sonarjs/no-invalid-regexp',
+	'sonarjs/no-misleading-character-class',
+	'sonarjs/no-regex-spaces',
+	'sonarjs/single-char-in-character-classes',
+	'sonarjs/single-character-alternation',
+	'sonarjs/unused-named-groups'
+]);
+
+/** Framework, library, and test-runner rules outside this stack. */
+const disabledSonarUnusedStackRules = disablePresentSonarRules([
+	// Mocha, Chai, Cypress
+	'sonarjs/chai-determinate-assertion',
+	'sonarjs/disabled-timeout',
+	'sonarjs/no-code-after-done',
+	'sonarjs/prefer-cypress-should',
+	// Angular, Vue
+	'sonarjs/no-angular-bypass-sanitization',
+	'sonarjs/no-mutate-reactive-state-in-updated-hook',
+	'sonarjs/no-vue-bypass-sanitization',
+	'sonarjs/no-vue-class-component',
+	'sonarjs/no-vue-mixins',
+	// Lodash, Underscore, Axios, jQuery
+	'sonarjs/avoid-mutating-nested-properties-of-shallow-clones',
+	'sonarjs/memoize-cache-key',
+	'sonarjs/no-debounce-throttle-in-render',
+	'sonarjs/prefer-native-axios-alternative',
+	'sonarjs/prefer-native-jquery-alternative',
+	'sonarjs/prefer-native-lodash-alternative',
+	// Express, XML, blockchain, JSX layout tables
+	'sonarjs/no-table-as-layout',
+	'sonarjs/review-blockchain-mnemonic',
+	'sonarjs/table-header',
+	'sonarjs/table-header-reference',
+	'sonarjs/x-powered-by',
+	'sonarjs/xml-parser-xxe'
+]);
+
+/** React / JSX SonarJS rules — kept active only when framework === 'nextjs'. */
+const disabledSonarReactRules = disablePresentSonarRules([
+	'sonarjs/jsx-no-leaked-render',
+	'sonarjs/no-hook-setter-in-body',
+	'sonarjs/no-uniq-key',
+	'sonarjs/no-useless-react-setstate',
+	'sonarjs/object-alt-content',
+	'sonarjs/prefer-read-only-props'
+]);
+
+/** Browser-only SonarJS rules — kept active only for browser frameworks (svelte, nextjs). */
+const disabledSonarBrowserOnlyRules = disablePresentSonarRules([
+	'sonarjs/disabled-resource-integrity'
+]);
+
+/**
+ * Test-only SonarJS rules — turned off on non-test source files and restored on testFilePatterns
+ * so product code does not pay for assertion/suite AST scans.
+ */
+const sonarTestOnlyRuleNames = [
+	'sonarjs/async-test-assertions',
+	'sonarjs/composite-assertions',
+	'sonarjs/hooks-before-test-cases',
+	'sonarjs/inverted-assertion-arguments',
+	'sonarjs/no-debug-commands-in-ui-tests',
+	'sonarjs/no-duplicate-parameterized-test-case',
+	'sonarjs/no-duplicate-test-title',
+	'sonarjs/no-empty-parameterized-test-dataset',
+	'sonarjs/no-empty-test-file',
+	'sonarjs/no-empty-test-title',
+	'sonarjs/no-forced-browser-interaction',
+	'sonarjs/no-incompatible-assertion-types',
+	'sonarjs/no-incomplete-assertions',
+	'sonarjs/no-interpolation-in-inline-snapshots',
+	'sonarjs/no-mixed-completion-style',
+	'sonarjs/no-networkidle-wait',
+	'sonarjs/no-same-argument-assert',
+	'sonarjs/no-trivial-assertions',
+	'sonarjs/parameterized-tests',
+	'sonarjs/prefer-specific-assertions',
+	'sonarjs/stable-tests',
+	'sonarjs/synchronous-exception-assertions',
+	'sonarjs/synchronous-suite-callback',
+	'sonarjs/test-check-exception',
+	'sonarjs/testing-library-prefer-query-by-disappearance',
+	'sonarjs/testing-library-query-assertion',
+	'sonarjs/vitest-mock-at-module-scope'
+];
+const disabledSonarTestOnlyRules = disablePresentSonarRules(sonarTestOnlyRuleNames);
+const enabledSonarTestOnlyRules = restorePresentSonarRules(sonarTestOnlyRuleNames);
 
 /** Glob patterns that identify test and benchmark files. */
 const testFilePatterns = [
@@ -229,30 +375,16 @@ export async function createConfig(options = {}) {
 
 			// SonarJS tuning (recommended rules are already on via base config)
 			...(aws ? {} : disabledSonarAwsRules),
+			...disabledSonarDuplicateRules,
+			...disabledSonarUnusedStackRules,
+			...(framework === 'nextjs' ? {} : disabledSonarReactRules),
+			...(framework === 'svelte' || framework === 'nextjs' ? {} : disabledSonarBrowserOnlyRules),
+			...disabledSonarTestOnlyRules,
 			'sonarjs/cognitive-complexity': ['warn', 15],
 			'sonarjs/no-duplicate-string': ['warn', { threshold: 4 }],
 			// `void` is how code discards on purpose: a Result (must-use-result), a promise
 			// (no-floating-promises), or a read that Svelte 5's $effect tracks as a dependency.
 			'sonarjs/void-use': 'off',
-			// Covered faster by @typescript-eslint/no-deprecated, vitest/*, no-only-tests and unused-imports/*.
-			'sonarjs/deprecation': 'off',
-			'sonarjs/assertions-in-tests': 'off',
-			'sonarjs/assertions-in-test-cases': 'off',
-			'sonarjs/explicit-test-skip': 'off',
-			'sonarjs/no-skipped-tests': 'off',
-			'sonarjs/no-exclusive-tests': 'off',
-			'sonarjs/unused-import': 'off',
-			'sonarjs/no-unused-vars': 'off',
-			// Framework and domain rules not used in this stack (Chai, Angular, Vue, Express, XML, blockchain, JSX tables).
-			'sonarjs/chai-determinate-assertion': 'off',
-			'sonarjs/no-angular-bypass-sanitization': 'off',
-			'sonarjs/no-vue-bypass-sanitization': 'off',
-			'sonarjs/review-blockchain-mnemonic': 'off',
-			'sonarjs/xml-parser-xxe': 'off',
-			'sonarjs/x-powered-by': 'off',
-			'sonarjs/table-header': 'off',
-			'sonarjs/table-header-reference': 'off',
-			'sonarjs/no-table-as-layout': 'off',
 
 			// TypeScript strictness
 			'@typescript-eslint/consistent-type-imports': 'error',
@@ -341,6 +473,7 @@ export async function createConfig(options = {}) {
 			'sonarjs/no-duplicate-string': 'off',
 			'sonarjs/cognitive-complexity': 'off',
 			'sonarjs/no-nested-functions': 'off',
+			...enabledSonarTestOnlyRules,
 			'import-x/no-cycle': 'off'
 		}
 	});
