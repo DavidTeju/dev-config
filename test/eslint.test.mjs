@@ -366,4 +366,106 @@ describe('SonarJS pruning', () => {
 			.map(([rule]) => rule);
 		assert.ok(activeAws.length > 0, 'expected sonarjs/aws-* rules to stay active when aws: true');
 	});
+
+	it('disables tsc-, Oxlint-, and Mocha-duplicated SonarJS rules and scopes test and React rules', async () => {
+		const isOff = (entry) =>
+			entry === undefined ||
+			entry === 'off' ||
+			entry === 0 ||
+			(Array.isArray(entry) && (entry[0] === 'off' || entry[0] === 0));
+
+		const nodeEslint = new ESLint({
+			cwd: project,
+			overrideConfigFile: true,
+			overrideConfig: await createConfig()
+		});
+		const srcConfig = await nodeEslint.calculateConfigForFile('src/cast.ts');
+		const testConfig = await nodeEslint.calculateConfigForFile('src/throws.test.ts');
+
+		for (const rule of [
+			// Duplicated by tsc (strict: true)
+			'sonarjs/argument-type',
+			'sonarjs/different-types-comparison',
+			'sonarjs/function-return-type',
+			'sonarjs/in-operator-type-error',
+			'sonarjs/new-operator-misuse',
+			'sonarjs/no-extra-arguments',
+			'sonarjs/no-implicit-global',
+			'sonarjs/no-literal-call',
+			'sonarjs/null-dereference',
+			'sonarjs/updated-const-var',
+			// Duplicated by ESLint / @typescript-eslint / @davidteju / regexp
+			'sonarjs/code-eval',
+			'sonarjs/generator-without-yield',
+			'sonarjs/no-array-delete',
+			'sonarjs/no-async-constructor',
+			'sonarjs/no-delete-var',
+			'sonarjs/no-duplicate-in-composite',
+			'sonarjs/no-fallthrough',
+			'sonarjs/no-globals-shadowing',
+			'sonarjs/no-ignored-exceptions',
+			'sonarjs/no-nested-conditional',
+			'sonarjs/no-parameter-reassignment',
+			'sonarjs/no-useless-catch',
+			'sonarjs/duplicates-in-character-class',
+			'sonarjs/no-control-regex',
+			'sonarjs/no-empty-alternatives',
+			'sonarjs/no-empty-character-class',
+			'sonarjs/no-empty-group',
+			'sonarjs/no-invalid-regexp',
+			'sonarjs/no-misleading-character-class',
+			'sonarjs/no-regex-spaces',
+			'sonarjs/single-char-in-character-classes',
+			'sonarjs/single-character-alternation',
+			'sonarjs/unused-named-groups',
+			// Unused test runner (Mocha) and non-Node browser/React rules
+			'sonarjs/disabled-timeout',
+			'sonarjs/no-code-after-done',
+			'sonarjs/disabled-resource-integrity',
+			'sonarjs/jsx-no-leaked-render',
+			'sonarjs/no-hook-setter-in-body',
+			'sonarjs/no-uniq-key',
+			'sonarjs/no-useless-react-setstate',
+			'sonarjs/prefer-read-only-props',
+			'sonarjs/object-alt-content'
+		]) {
+			assert.ok(isOff(srcConfig.rules[rule]), `${rule} should be off on Node source files`);
+		}
+
+		// Test-only SonarJS rules stay off on source files and active on test files.
+		for (const rule of [
+			'sonarjs/no-incomplete-assertions',
+			'sonarjs/inverted-assertion-arguments',
+			'sonarjs/no-same-argument-assert',
+			'sonarjs/test-check-exception',
+			'sonarjs/stable-tests',
+			'sonarjs/no-empty-test-file'
+		]) {
+			assert.ok(isOff(srcConfig.rules[rule]), `${rule} should be off on non-test source files`);
+			assert.ok(!isOff(testConfig.rules[rule]), `${rule} should stay active on test files`);
+		}
+
+		// Real SonarJS bug catchers stay active everywhere.
+		for (const rule of [
+			'sonarjs/no-try-promise',
+			'sonarjs/no-unthrown-error',
+			'sonarjs/slow-regex',
+			'sonarjs/array-callback-without-return',
+			'sonarjs/no-misleading-array-reverse',
+			'sonarjs/no-dead-store'
+		]) {
+			assert.ok(!isOff(srcConfig.rules[rule]), `${rule} should stay active on source files`);
+		}
+
+		// Svelte keeps browser resource-integrity rules active while leaving React/JSX rules off.
+		const svelteEslint = new ESLint({
+			cwd: project,
+			overrideConfigFile: true,
+			overrideConfig: await createConfig({ framework: 'svelte' })
+		});
+		const svelteConfig = await svelteEslint.calculateConfigForFile('src/cast.ts');
+		assert.ok(!isOff(svelteConfig.rules['sonarjs/disabled-resource-integrity']));
+		assert.ok(isOff(svelteConfig.rules['sonarjs/jsx-no-leaked-render']));
+		assert.ok(isOff(svelteConfig.rules['sonarjs/no-hook-setter-in-body']));
+	});
 });
