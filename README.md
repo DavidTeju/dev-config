@@ -61,11 +61,10 @@ Use the typed preset directly with `-c` as shown. If you extend it, set
 The typed preset covers the built-in type-aware `@typescript-eslint/*` rules from `createConfig()`
 (dropped promises, awaiting non-promises, unsafe `any` flows, unnecessary type assertions and
 conditions, missing switch cases, deprecated symbols, `require-await`, `only-throw-error`,
-`prefer-promise-reject-errors`, `restrict-plus-operands`, nullish coalescing and optional
-chaining), with the same test-file relaxations as ESLint. Misused promises are warnings because
-callbacks such as `Promise.finally` can legitimately return promises. It leaves intentional `void`
-discards, spreads and default assignments to the full lint policy. The preset repeats the plugin
-list because an extending config otherwise brings back Oxlint's default plugins.
+`prefer-promise-reject-errors`, `restrict-plus-operands`, nullish coalescing, optional chaining,
+and misused promises), with the same severities and test-file relaxations as ESLint. It leaves
+intentional `void` discards, spreads and default assignments to the full lint policy. The preset
+repeats the plugin list because an extending config otherwise brings back Oxlint's default plugins.
 
 Keep compiler checks and full ESLint in CI. The typed backend does not cover Svelte
 component scripts or templates in the tested versions. Plain `.ts` and `.svelte.ts`
@@ -139,6 +138,7 @@ All ESLint configs use the [flat config](https://eslint.org/docs/latest/use/conf
 - `framework`: `'svelte'` or `'nextjs'`; omit it for plain Node.
 - `typeChecked` (default `true`): type-aware rules. Pass `false` only where type information is unavailable.
 - `svelteConfig`: the project's imported `svelte.config.js` (SvelteKit only).
+- `aws` (default `false`): enable AWS CDK SonarJS rules (`sonarjs/aws-*`).
 
 ```js
 // eslint.config.js (SvelteKit)
