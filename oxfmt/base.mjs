@@ -4,6 +4,11 @@ export default {
 	singleQuote: true,
 	trailingComma: 'es5',
 	printWidth: 100,
-	sortImports: false,
+	sortImports: {
+		groups: ['builtin', 'external', ['internal', 'subpath'], 'parent', ['sibling', 'index']],
+		newlinesBetween: false,
+		order: 'asc',
+		ignoreCase: true
+	},
 	sortPackageJson: false
 };

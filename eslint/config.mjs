@@ -1,24 +1,24 @@
 import js from '@eslint/js';
-import fast from '../oxlint/fast.json' with { type: 'json' };
 import stylistic from '@stylistic/eslint-plugin';
-import ts from 'typescript-eslint';
 import prettierConfig from 'eslint-config-prettier';
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import importX from 'eslint-plugin-import-x';
+import n from 'eslint-plugin-n';
+import noOnlyTests from 'eslint-plugin-no-only-tests';
 import regexp from 'eslint-plugin-regexp';
 import sonarjs from 'eslint-plugin-sonarjs';
-import importX from 'eslint-plugin-import-x';
-import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
 import unusedImports from 'eslint-plugin-unused-imports';
-import noOnlyTests from 'eslint-plugin-no-only-tests';
-import n from 'eslint-plugin-n';
 import globals from 'globals';
+import ts from 'typescript-eslint';
+import fast from '../oxlint/fast.json' with { type: 'json' };
 import { mustUseResult } from './rules/must-use-result.mjs';
-import { noIgnoredError } from './rules/no-ignored-error.mjs';
 import { noElapsedTimeAssertion } from './rules/no-elapsed-time-assertion.mjs';
 import { noExactTimerCount } from './rules/no-exact-timer-count.mjs';
 import { noFixedSleep } from './rules/no-fixed-sleep.mjs';
-import { svelteScriptPadding } from './rules/svelte-script-padding.mjs';
+import { noIgnoredError } from './rules/no-ignored-error.mjs';
 import { noThrow } from './rules/no-throw.mjs';
 import { pollTimeoutFloor } from './rules/poll-timeout-floor.mjs';
+import { svelteScriptPadding } from './rules/svelte-script-padding.mjs';
 import { loadVitestPlugin } from './vitest-plugin.mjs';
 
 const statementPadding = fast.rules['@stylistic/padding-line-between-statements'];
@@ -206,29 +206,13 @@ export async function createConfig(options = {}) {
 			// Separate declarations and methods; keep related fields and overload signatures together.
 			'@stylistic/padding-line-between-statements': statementPadding,
 
-			'@stylistic/lines-between-class-members': [
-				'error',
-				{
-					enforce: [
-						{ blankLine: 'always', prev: '*', next: 'method' },
-						{ blankLine: 'always', prev: 'method', next: '*' }
-					]
-				},
-				{ exceptAfterOverload: true }
-			],
+			'@stylistic/lines-between-class-members':
+				fast.rules['@stylistic/lines-between-class-members'],
 
-			// Import hygiene
+			// Import hygiene (import sorting is owned by Oxfmt via sortImports)
 			'import-x/no-cycle': ['error', { maxDepth: 5 }],
 			'import-x/no-self-import': 'error',
 			'import-x/no-useless-path-segments': 'error',
-			'import-x/order': [
-				'error',
-				{
-					groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
-					'newlines-between': 'never',
-					alphabetize: { order: 'asc', caseInsensitive: true }
-				}
-			],
 
 			// Unused imports (auto-fixable) + unused vars
 			'@typescript-eslint/no-unused-vars': 'off',
@@ -250,10 +234,10 @@ export async function createConfig(options = {}) {
 			'@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
 
 			// Code quality
-			complexity: ['warn', { max: 15 }],
+			complexity: fast.rules.complexity,
 			'no-nested-ternary': 'error',
 			'no-param-reassign': fast.rules['no-param-reassign'],
-			'no-console': ['warn', { allow: ['warn', 'error'] }],
+			'no-console': fast.rules['no-console'],
 			// A caught error is read: reported, wrapped or branched on, never dropped. Type
 			// information adds the neverthrow cases (unwrapOr, orElse, match, mapErr).
 			'@davidteju/no-ignored-error': 'error',
@@ -263,15 +247,7 @@ export async function createConfig(options = {}) {
 			'no-implied-eval': 'error',
 
 			// No magic numbers — force named constants for clarity
-			'no-magic-numbers': [
-				'error',
-				{
-					detectObjects: false,
-					enforceConst: true,
-					ignore: [0, 1, -1, 2],
-					ignoreArrayIndexes: true
-				}
-			]
+			'no-magic-numbers': fast.rules['no-magic-numbers']
 		}
 	});
 

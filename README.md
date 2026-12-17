@@ -45,11 +45,16 @@ oxlint -c node_modules/@davidteju/dev-config/oxlint/fast.json .
 oxlint -c node_modules/@davidteju/dev-config/oxlint/typed.json .
 ```
 
-Both check JavaScript, TypeScript and Svelte scripts. The fast preset runs native correctness
-and code-quality rules, including unused bindings (prefix unused parameters with `_`), nested
-ternaries (except in TypeScript CLI scripts), parameter reassignment and type-only imports.
-It runs Stylistic’s statement spacing rule with the same options as ESLint. Unsafe optional
-chaining remains a warning.
+Both check JavaScript, TypeScript and Svelte scripts. The fast preset matches the non-typed
+ESLint policy (excluding SonarJS and Svelte templates): native correctness, TypeScript strictness
+(no `any`, no non-null assertions, no type casts outside `unchecked.ts` and test helpers), import
+hygiene (`no-cycle`, `no-self-import`, `no-duplicates`), magic numbers, complexity, unused bindings
+(prefix unused parameters with `_`), nested ternaries (except in TypeScript CLI scripts), parameter
+reassignment and type-only imports. Through Oxlint `jsPlugins`, it also runs Stylistic’s statement
+and class-member spacing rules, `@vitest/eslint-plugin` (under the `vitest-eslint` alias),
+`no-only-tests`, `eslint-plugin-regexp`, `eslint-plugin-n`, and this package’s five non-typed custom
+rules (`no-ignored-error`, `no-fixed-sleep`, `poll-timeout-floor`, `no-elapsed-time-assertion`,
+`no-exact-timer-count`) with the same options as ESLint. Unsafe optional chaining remains a warning.
 
 Use the typed preset directly with `-c` as shown. If you extend it, set
 `options.typeAware` in your root config too. Use a project with `strictNullChecks` enabled.
@@ -141,9 +146,9 @@ export default await createConfig({ framework: 'svelte', svelteConfig });
 ```
 
 ```js
+import { createConfig } from '@davidteju/dev-config/eslint';
 // eslint.config.mjs (Next.js)
 import { globalIgnores } from 'eslint/config';
-import { createConfig } from '@davidteju/dev-config/eslint';
 
 export default [
 	...(await createConfig({ framework: 'nextjs' })),
@@ -182,7 +187,7 @@ export default [
 
 Each message names the fix: fake timers (`vi.useFakeTimers()`, then `await vi.advanceTimersByTimeAsync(ms)`) for time the code measures, or waiting on the condition the test asserts.
 
-**Vitest rules** for test files in any project with Vitest. `createConfig` fails when `vitest` is installed without `@vitest/eslint-plugin`, or when the plugin will not load, so the rules never drop silently; a project without Vitest skips them.
+**Vitest rules** for test files (`@vitest/eslint-plugin` is bundled with `@davidteju/dev-config`, and also runs in `oxlint/fast.json` under the `vitest-eslint` plugin alias):
 
 - `vitest/no-conditional-in-test`: bans `if` statements inside test bodies
 - `vitest/no-conditional-expect`: bans conditional `expect()` calls
@@ -248,8 +253,10 @@ Install `oxfmt@0.79.0` and select a shared preset in `oxfmt.config.ts`:
 export { default } from '@davidteju/dev-config/oxfmt/svelte';
 ```
 
-All presets use tabs, single quotes and a 100-character print width. Import and
-package.json sorting are disabled. Svelte and Next.js enable Tailwind class sorting;
+All presets use tabs, single quotes and a 100-character print width. Import sorting is
+enabled (`builtin`, `external`, `internal`/`subpath`, `parent`, `sibling`/`index`, ascending,
+case-insensitive, with no blank lines between groups) and owned by Oxfmt rather than ESLint;
+`package.json` key sorting remains disabled. Svelte and Next.js enable Tailwind class sorting;
 Svelte also enables component formatting and uses no trailing commas. Svelte formatting
 requires the consuming project's `svelte` package (including `svelte/compiler`).
 
@@ -299,9 +306,9 @@ Every preset is `strict` plus `noUncheckedIndexedAccess` (an indexed read may be
 ## Vitest
 
 ```ts
+import { createVitestConfig } from '@davidteju/dev-config/vitest/nextjs';
 // vitest.config.mts
 import { defineConfig } from 'vitest/config';
-import { createVitestConfig } from '@davidteju/dev-config/vitest/nextjs';
 
 export default defineConfig(
 	createVitestConfig({

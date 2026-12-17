@@ -3,9 +3,9 @@ import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { POLL_TIMEOUT_FLOOR_MS } from '../vitest/poll-floor.mjs';
 import { createVitestConfig as createNextConfig } from '../vitest/nextjs.mjs';
 import { createVitestConfig as createNodeConfig } from '../vitest/node.mjs';
+import { POLL_TIMEOUT_FLOOR_MS } from '../vitest/poll-floor.mjs';
 
 describe('expect.poll default timeout', () => {
 	it('is the floor the lint rule enforces, so a bare expect.poll survives a loaded machine', () => {

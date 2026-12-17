@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
 import path from 'node:path';
+import { test } from 'node:test';
 import { ESLint } from 'eslint';
 import { createConfig } from '../eslint/config.mjs';
 

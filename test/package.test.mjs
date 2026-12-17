@@ -29,6 +29,10 @@ describe('what each package ships', () => {
 				new URL(`../oxlint/${preset}.json`, import.meta.url).href
 			);
 		}
+		assert.ok(files.includes('oxlint/own-plugin.mjs'));
+		const pkg = (await import('../package.json', { with: { type: 'json' } })).default;
+		assert.ok('@vitest/eslint-plugin' in pkg.dependencies);
+		assert.equal(pkg.peerDependencies['@vitest/eslint-plugin'], undefined);
 		assert.ok(files.includes('eslint/config.mjs'));
 		assert.ok(files.includes('stylelint/config.mjs'));
 		assert.ok(files.includes('oxfmt/base.mjs'));

@@ -1,6 +1,6 @@
 {
 	"name": "@davidteju/dev-config",
-	"version": "7.4.0",
+	"version": "7.5.0",
 	"description": "Shared ESLint, Oxlint, Oxfmt, TypeScript, and tooling configs for DavidTeju projects",
 	"type": "module",
 	"exports": {
@@ -58,6 +58,7 @@
 		"@typescript-eslint/type-utils": "^8.0.0",
 		"@typescript-eslint/utils": "^8.0.0",
 		"@vitejs/plugin-react": "^4.0.0",
+		"@vitest/eslint-plugin": "^1.5.0",
 		"eslint-config-prettier": "^10.0.0",
 		"eslint-import-resolver-typescript": "^4.0.0",
 		"eslint-plugin-import-x": "^4.0.0",
@@ -73,7 +74,6 @@
 	},
 	"peerDependencies": {
 		"@vitest/coverage-v8": ">=1.0.0",
-		"@vitest/eslint-plugin": ">=1.0.0",
 		"eslint": ">=9.0.0",
 		"eslint-config-next": ">=14.0.0",
 		"eslint-plugin-svelte": ">=3.0.0",
@@ -93,9 +93,6 @@
 		"vitest": {
 			"optional": true
 		},
-		"@vitest/eslint-plugin": {
-			"optional": true
-		},
 		"@vitest/coverage-v8": {
 			"optional": true
 		},
@@ -112,7 +109,6 @@
 	},
 	"license": "MIT",
 	"devDependencies": {
-		"@vitest/eslint-plugin": "~1.5.0",
 		"eslint-plugin-svelte": "3.23.1",
 		"neverthrow": "8.2.0",
 		"oxlint": "1.97.0",
