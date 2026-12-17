@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { ESLint } from 'eslint';
+import { createConfig } from '../eslint/config.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const preset = fileURLToPath(import.meta.resolve('@davidteju/dev-config/oxlint/fast'));
@@ -127,4 +129,50 @@ it('typed preset enables the full built-in typed TypeScript rule set and relaxes
 	]) {
 		assert.equal(testOverride.rules[rule], 'off', `${rule} should be off in test files`);
 	}
+});
+
+it('typed preset never downgrades an ESLint error rule to a warning in Oxlint', async () => {
+	const printed = spawnSync(
+		path.join(root, 'node_modules/.bin/oxlint'),
+		['-c', typedPreset, '--print-config'],
+		{ cwd: root, encoding: 'utf8' }
+	);
+	if (printed.error) throw printed.error;
+	assert.equal(printed.status, 0, printed.stderr);
+	const oxlintConfig = JSON.parse(printed.stdout);
+
+	const eslint = new ESLint({
+		cwd: path.join(root, 'test/fixtures/project'),
+		overrideConfigFile: true,
+		overrideConfig: await createConfig()
+	});
+	const eslintRules = (await eslint.calculateConfigForFile('src/cast.ts')).rules;
+
+	const mapRule = (name) =>
+		name.startsWith('typescript/')
+			? `@typescript-eslint/${name.slice('typescript/'.length)}`
+			: name.startsWith('import/')
+				? `import-x/${name.slice('import/'.length)}`
+				: name.startsWith('vitest-eslint/')
+					? `vitest/${name.slice('vitest-eslint/'.length)}`
+					: name;
+	const severityOf = (entry) => {
+		const level = Array.isArray(entry) ? entry[0] : entry;
+		if (level === 'error' || level === 'deny' || level === 2) return 2;
+		if (level === 'warn' || level === 1) return 1;
+		return 0;
+	};
+
+	const downgraded = [];
+	for (const [oxRule, oxEntry] of Object.entries(oxlintConfig.rules ?? {})) {
+		const oxSeverity = severityOf(oxEntry);
+		if (oxSeverity === 0) continue;
+		const esRule = mapRule(oxRule);
+		if (severityOf(eslintRules[esRule]) > oxSeverity) {
+			downgraded.push(
+				`${oxRule} (oxlint=${JSON.stringify(oxEntry)}, eslint=${JSON.stringify(eslintRules[esRule])})`
+			);
+		}
+	}
+	assert.deepEqual(downgraded, []);
 });

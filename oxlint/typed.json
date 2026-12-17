@@ -6,7 +6,7 @@
 		"typescript/no-meaningless-void-operator": "off",
 		"typescript/no-misused-spread": "off",
 		"typescript/no-useless-default-assignment": "off",
-		"typescript/no-misused-promises": "warn",
+		"typescript/no-misused-promises": "error",
 		"typescript/switch-exhaustiveness-check": [
 			"error",
 			{ "considerDefaultExhaustiveForUnions": true }

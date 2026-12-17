@@ -347,4 +347,23 @@ describe('SonarJS pruning', () => {
 		assert.ok(!isOff(testConfig.rules['sonarjs/test-check-exception']));
 		assert.ok(!isOff(testConfig.rules['sonarjs/stable-tests']));
 	});
+
+	it('re-enables AWS CDK SonarJS rules when aws: true is passed to createConfig', async () => {
+		const eslint = new ESLint({
+			cwd: project,
+			overrideConfigFile: true,
+			overrideConfig: await createConfig({ aws: true })
+		});
+		const srcConfig = await eslint.calculateConfigForFile('src/cast.ts');
+		const isOff = (entry) =>
+			entry === undefined ||
+			entry === 'off' ||
+			entry === 0 ||
+			(Array.isArray(entry) && (entry[0] === 'off' || entry[0] === 0));
+
+		const activeAws = Object.entries(srcConfig.rules)
+			.filter(([rule, entry]) => rule.startsWith('sonarjs/aws-') && !isOff(entry))
+			.map(([rule]) => rule);
+		assert.ok(activeAws.length > 0, 'expected sonarjs/aws-* rules to stay active when aws: true');
+	});
 });

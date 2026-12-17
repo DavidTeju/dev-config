@@ -116,10 +116,11 @@ function buildSvelteConfigs(svelte, svelteConf) {
  * @param {boolean} [options.typeChecked=true] - Type-aware rules, including the throw ban and
  *   must-use-result. Pass false only where type information is unavailable.
  * @param {object} [options.svelteConfig] - Imported svelte.config.js (Svelte only)
+ * @param {boolean} [options.aws=false] - Enable AWS CDK SonarJS rules (off by default)
  * @returns {Promise<import('typescript-eslint').ConfigArray>}
  */
 export async function createConfig(options = {}) {
-	const { framework, typeChecked = true, svelteConfig: svelteConf } = options;
+	const { framework, typeChecked = true, svelteConfig: svelteConf, aws = false } = options;
 
 	// --- Validation ---
 	if (svelteConf && framework !== 'svelte') {
@@ -227,7 +228,7 @@ export async function createConfig(options = {}) {
 			'unused-imports/no-unused-vars': fast.rules['no-unused-vars'],
 
 			// SonarJS tuning (recommended rules are already on via base config)
-			...disabledSonarAwsRules,
+			...(aws ? {} : disabledSonarAwsRules),
 			'sonarjs/cognitive-complexity': ['warn', 15],
 			'sonarjs/no-duplicate-string': ['warn', { threshold: 4 }],
 			// `void` is how code discards on purpose: a Result (must-use-result), a promise
