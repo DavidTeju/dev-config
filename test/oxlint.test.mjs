@@ -131,7 +131,7 @@ it('typed preset enables the full built-in typed TypeScript rule set and relaxes
 	}
 });
 
-it('typed preset never downgrades an ESLint error rule to a warning in Oxlint', async () => {
+it('typed preset never relaxes a rule below ESLint severity across top-level or override globs', async () => {
 	const printed = spawnSync(
 		path.join(root, 'node_modules/.bin/oxlint'),
 		['-c', typedPreset, '--print-config'],
@@ -146,7 +146,6 @@ it('typed preset never downgrades an ESLint error rule to a warning in Oxlint', 
 		overrideConfigFile: true,
 		overrideConfig: await createConfig()
 	});
-	const eslintRules = (await eslint.calculateConfigForFile('src/cast.ts')).rules;
 
 	const mapRule = (name) =>
 		name.startsWith('typescript/')
@@ -162,16 +161,51 @@ it('typed preset never downgrades an ESLint error rule to a warning in Oxlint', 
 		if (level === 'warn' || level === 1) return 1;
 		return 0;
 	};
+	const matchesAny = (file, globs) =>
+		globs.some((glob) => {
+			if (path.matchesGlob(file, glob)) return true;
+			// Minimatch `**/foo` also matches `foo` at the repo root; Node's matchesGlob needs the strip.
+			return glob.startsWith('**/') && path.matchesGlob(file, glob.slice(3));
+		});
+	const effectiveOxlintRules = (file) => {
+		const effective = { ...(oxlintConfig.rules ?? {}) };
+		for (const override of oxlintConfig.overrides ?? []) {
+			if (Array.isArray(override.files) && matchesAny(file, override.files)) {
+				Object.assign(effective, override.rules ?? {});
+			}
+		}
+		return effective;
+	};
+
+	const topEnabled = new Set(
+		Object.entries(oxlintConfig.rules ?? {})
+			.filter(([, entry]) => severityOf(entry) > 0)
+			.map(([rule]) => rule)
+	);
 
 	const downgraded = [];
-	for (const [oxRule, oxEntry] of Object.entries(oxlintConfig.rules ?? {})) {
-		const oxSeverity = severityOf(oxEntry);
-		if (oxSeverity === 0) continue;
-		const esRule = mapRule(oxRule);
-		if (severityOf(eslintRules[esRule]) > oxSeverity) {
-			downgraded.push(
-				`${oxRule} (oxlint=${JSON.stringify(oxEntry)}, eslint=${JSON.stringify(eslintRules[esRule])})`
-			);
+	for (const file of [
+		'src/cast.ts',
+		'src/types.d.ts',
+		'src/unchecked.ts',
+		'scripts/tool.ts',
+		'test/helper.ts',
+		'test/scripts/helper.ts',
+		'test/scripts/sample.test.ts'
+	]) {
+		const eslintRules = (await eslint.calculateConfigForFile(file)).rules;
+		const oxRules = effectiveOxlintRules(file);
+		for (const [oxRule, oxEntry] of Object.entries(oxRules)) {
+			const oxSeverity = severityOf(oxEntry);
+			// Only check rules that Oxlint enables either here or at top level (so an override relaxing a
+			// top-level rule more broadly than ESLint is caught).
+			if (oxSeverity === 0 && !topEnabled.has(oxRule)) continue;
+			const esRule = mapRule(oxRule);
+			if (severityOf(eslintRules[esRule]) > oxSeverity) {
+				downgraded.push(
+					`${file}: ${oxRule} (oxlint=${JSON.stringify(oxEntry)}, eslint=${JSON.stringify(eslintRules[esRule])})`
+				);
+			}
 		}
 	}
 	assert.deepEqual(downgraded, []);

@@ -531,6 +531,12 @@ export async function createConfig(options = {}) {
 		}
 	});
 
+	// Declaration files hold type literals, not runtime magic numbers
+	config.push({
+		files: ['**/*.d.ts'],
+		rules: { 'no-magic-numbers': 'off' }
+	});
+
 	// Script file overrides — relaxed for CLI scripts and tooling
 	config.push({
 		files: ['scripts/**/*.ts'],
