@@ -46,15 +46,22 @@ oxlint -c node_modules/@davidteju/dev-config/oxlint/typed.json .
 ```
 
 Both check JavaScript, TypeScript and Svelte scripts. The fast preset matches the non-typed
-ESLint policy (excluding SonarJS and Svelte templates): native correctness, TypeScript strictness
-(no `any`, no non-null assertions, no type casts outside `unchecked.ts` and test helpers), import
-hygiene (`no-cycle`, `no-self-import`, `no-duplicates`), magic numbers, complexity, unused bindings
-(prefix unused parameters with `_`), nested ternaries (except in TypeScript CLI scripts), parameter
-reassignment and type-only imports. Through Oxlint `jsPlugins`, it also runs Stylistic’s statement
-and class-member spacing rules, `@vitest/eslint-plugin` (under the `vitest-eslint` alias),
-`no-only-tests`, `eslint-plugin-regexp`, `eslint-plugin-n`, and this package’s five non-typed custom
-rules (`no-ignored-error`, `no-fixed-sleep`, `poll-timeout-floor`, `no-elapsed-time-assertion`,
-`no-exact-timer-count`) with the same options as ESLint. Unsafe optional chaining remains a warning.
+ESLint policy (excluding Svelte templates and the rest of SonarJS): native correctness, TypeScript
+strictness (no `any`, no non-null assertions, no type casts outside `unchecked.ts` and test
+helpers), import hygiene (`no-cycle`, `no-self-import`, `no-duplicates`), magic numbers,
+complexity, unused bindings (prefix unused parameters with `_`), nested ternaries (except in
+TypeScript CLI scripts), parameter reassignment and type-only imports. Through Oxlint `jsPlugins`,
+it also runs Stylistic’s statement and class-member spacing rules, `@vitest/eslint-plugin` (under
+the `vitest-eslint` alias), `no-only-tests`, `eslint-plugin-regexp`, `eslint-plugin-n`, this
+package’s six non-typed custom rules (`no-ignored-error`, `no-throw`, `no-fixed-sleep`,
+`poll-timeout-floor`, `no-elapsed-time-assertion`, `no-exact-timer-count`), and a five-rule
+deep-imported SonarJS plugin (`oxlint/sonarjs-plugin.mjs`: `super-linear-regex`,
+`no-os-command-from-path`, `no-nested-functions`, `no-nested-template-literals`, `use-type-alias`)
+with the same options and overrides as ESLint. `@davidteju/no-throw` is enabled unconditionally in
+`fast.json` (with the same `panic.ts`, test, and `scripts/` relaxations as ESLint). Rules that need
+type information (`@davidteju/must-use-result`, `sonarjs/no-alphabetical-sort`, typed
+`@davidteju/no-ignored-error` checks, and typed `@typescript-eslint/*` rules) and Svelte
+component/template rules stay CI-only. Unsafe optional chaining remains a warning.
 
 Use the typed preset directly with `-c` as shown. If you extend it, set
 `options.typeAware` in your root config too. Use a project with `strictNullChecks` enabled.

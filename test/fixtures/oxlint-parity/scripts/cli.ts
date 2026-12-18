@@ -3,3 +3,7 @@ export function run(ok: boolean) {
 
 	return 42;
 }
+
+export function fail(message: string): never {
+	throw new Error(message);
+}

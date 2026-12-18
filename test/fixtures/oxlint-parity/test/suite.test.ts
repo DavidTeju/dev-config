@@ -18,6 +18,13 @@ it('allows ternary inside mock callback without false positives', () => {
 	expect(mock('a')).toBe(1);
 });
 
+it('allows throw and deeply nested functions in test files', () => {
+	const deep = () => () => () => () => () => () => {
+		throw new Error('expected');
+	};
+	expect(() => deep()()()()()()()).toThrow();
+});
+
 it('missing assertion', () => {
 	const value = 1 as unknown as number;
 	void value;

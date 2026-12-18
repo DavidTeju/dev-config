@@ -30,6 +30,7 @@ describe('what each package ships', () => {
 			);
 		}
 		assert.ok(files.includes('oxlint/own-plugin.mjs'));
+		assert.ok(files.includes('oxlint/sonarjs-plugin.mjs'));
 		const pkg = (await import('../package.json', { with: { type: 'json' } })).default;
 		assert.ok('@vitest/eslint-plugin' in pkg.dependencies);
 		assert.equal(pkg.peerDependencies['@vitest/eslint-plugin'], undefined);

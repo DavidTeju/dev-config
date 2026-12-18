@@ -1,6 +1,6 @@
 {
 	"name": "@davidteju/dev-config",
-	"version": "7.8.1",
+	"version": "7.9.0",
 	"description": "Shared ESLint, Oxlint, Oxfmt, TypeScript, and tooling configs for DavidTeju projects",
 	"type": "module",
 	"exports": {
@@ -65,7 +65,7 @@
 		"eslint-plugin-n": "^17.0.0",
 		"eslint-plugin-no-only-tests": "^3.0.0",
 		"eslint-plugin-regexp": "^3.0.0",
-		"eslint-plugin-sonarjs": "^4.0.0",
+		"eslint-plugin-sonarjs": "^4.2.2",
 		"eslint-plugin-unused-imports": "^4.0.0",
 		"globals": "^17.0.0",
 		"knip": "^5.0.0",

@@ -11,13 +11,8 @@ import unusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
 import ts from 'typescript-eslint';
 import fast from '../oxlint/fast.json' with { type: 'json' };
+import oxlintOwnPlugin from '../oxlint/own-plugin.mjs';
 import { mustUseResult } from './rules/must-use-result.mjs';
-import { noElapsedTimeAssertion } from './rules/no-elapsed-time-assertion.mjs';
-import { noExactTimerCount } from './rules/no-exact-timer-count.mjs';
-import { noFixedSleep } from './rules/no-fixed-sleep.mjs';
-import { noIgnoredError } from './rules/no-ignored-error.mjs';
-import { noThrow } from './rules/no-throw.mjs';
-import { pollTimeoutFloor } from './rules/poll-timeout-floor.mjs';
 import { svelteScriptPadding } from './rules/svelte-script-padding.mjs';
 import { loadVitestPlugin } from './vitest-plugin.mjs';
 
@@ -174,7 +169,11 @@ const sonarTestOnlyRuleNames = [
 	'sonarjs/vitest-mock-at-module-scope'
 ];
 const disabledSonarTestOnlyRules = disablePresentSonarRules(sonarTestOnlyRuleNames);
-const enabledSonarTestOnlyRules = restorePresentSonarRules(sonarTestOnlyRuleNames);
+const enabledSonarTestOnlyRules = {
+	...restorePresentSonarRules(sonarTestOnlyRuleNames),
+	// Upstream eslint-plugin-sonarjs 4.2.3 turned this off in recommended; pin to keep enforcement unchanged.
+	'sonarjs/no-empty-test-file': 'error'
+};
 
 /** Glob patterns that identify test and benchmark files. */
 const testFilePatterns = [
@@ -202,14 +201,9 @@ const panicFilePatterns = ['**/panic.{ts,tsx,js,mjs}'];
 /** This package's own rules. */
 const ownPlugin = {
 	rules: {
+		...oxlintOwnPlugin.rules,
 		'must-use-result': mustUseResult,
-		'no-ignored-error': noIgnoredError,
-		'svelte-script-padding': svelteScriptPadding,
-		'no-throw': noThrow,
-		'no-fixed-sleep': noFixedSleep,
-		'poll-timeout-floor': pollTimeoutFloor,
-		'no-elapsed-time-assertion': noElapsedTimeAssertion,
-		'no-exact-timer-count': noExactTimerCount
+		'svelte-script-padding': svelteScriptPadding
 	}
 };
 
