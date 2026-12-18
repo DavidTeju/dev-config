@@ -95,6 +95,7 @@
 		"typescript/no-unnecessary-type-constraint": "error",
 		"typescript/no-unsafe-function-type": "error",
 		"@davidteju/no-ignored-error": "error",
+		"@davidteju/no-throw": "error",
 		"@stylistic/lines-between-class-members": [
 			"error",
 			{
@@ -224,7 +225,12 @@
 		"regexp/simplify-set-operations": "error",
 		"regexp/sort-flags": "error",
 		"regexp/strict": "error",
-		"regexp/use-ignore-case": "error"
+		"regexp/use-ignore-case": "error",
+		"sonarjs/no-nested-functions": "error",
+		"sonarjs/no-nested-template-literals": "error",
+		"sonarjs/no-os-command-from-path": "error",
+		"sonarjs/super-linear-regex": "error",
+		"sonarjs/use-type-alias": "error"
 	},
 	"jsPlugins": [
 		"@stylistic/eslint-plugin",
@@ -235,7 +241,8 @@
 		"eslint-plugin-no-only-tests",
 		"eslint-plugin-regexp",
 		"eslint-plugin-n",
-		"./own-plugin.mjs"
+		"./own-plugin.mjs",
+		"./sonarjs-plugin.mjs"
 	],
 	"overrides": [
 		{
@@ -247,7 +254,8 @@
 		{
 			"files": ["**/test/**/*.{ts,tsx}", "**/tests/**/*.{ts,tsx}", "**/e2e/**/*.{ts,tsx}"],
 			"rules": {
-				"typescript/consistent-type-assertions": "off"
+				"typescript/consistent-type-assertions": "off",
+				"@davidteju/no-throw": "off"
 			}
 		},
 		{
@@ -258,13 +266,15 @@
 					{
 						"assertionStyle": "never"
 					}
-				]
+				],
+				"@davidteju/no-throw": "error"
 			}
 		},
 		{
 			"files": ["**/src/test/**/*.{ts,tsx}", "**/src/tests/**/*.{ts,tsx}"],
 			"rules": {
-				"typescript/consistent-type-assertions": "off"
+				"typescript/consistent-type-assertions": "off",
+				"@davidteju/no-throw": "off"
 			}
 		},
 		{
@@ -279,9 +289,16 @@
 			}
 		},
 		{
+			"files": ["**/panic.{ts,tsx,js,mjs}"],
+			"rules": {
+				"@davidteju/no-throw": "off"
+			}
+		},
+		{
 			"files": ["**/scripts/**/*.ts"],
 			"rules": {
 				"no-console": "off",
+				"@davidteju/no-throw": "off",
 				"typescript/no-non-null-assertion": "off",
 				"no-nested-ternary": "off",
 				"complexity": "off",
@@ -334,6 +351,8 @@
 				"typescript/no-non-null-assertion": "off",
 				"typescript/no-explicit-any": "off",
 				"typescript/consistent-type-assertions": "off",
+				"@davidteju/no-throw": "off",
+				"sonarjs/no-nested-functions": "off",
 				"no-console": "off",
 				"no-magic-numbers": "off",
 				"import/no-cycle": "off",
