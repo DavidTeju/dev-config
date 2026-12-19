@@ -16,54 +16,41 @@ const oxlintBin = path.join(root, 'node_modules/.bin/oxlint');
 
 /**
  * Valid and invalid snippets for every untyped SonarJS rule moved into `oxlint/fast.json`.
- * Each rule is checked across `src/` (valid + invalid), `scripts/`, `test/scripts/`, and `test/`
- * against both ESLint (`createConfig({ typeChecked: false })`) and Oxlint (`oxlint/fast.json`).
+ * Each rule is checked across `src/` (valid + invalid), `scripts/`, `src/scripts/`,
+ * `test/scripts/`, and `test/` against both ESLint (`createConfig({ typeChecked: false })`)
+ * and Oxlint (`oxlint/fast.json`), comparing per-file hit counts and severities.
  *
  * @type {Array<{
  *   rule: string;
- *   severity?: 'error' | 'warn';
  *   valid: string;
  *   invalid: string;
  * }>}
  */
 const CASES = [
 	{
-		rule: 'cognitive-complexity',
-		severity: 'warn',
-		valid: 'export function simple(a: boolean) {\n\treturn a ? 1 : 2;\n}\n',
-		invalid: [
-			'export function complex(a: number, b: number, c: number, d: number, e: number) {',
-			'\tlet total = 0;',
-			'\tif (a > 0) {',
-			'\t\tfor (let i = 0; i < b; i++) {',
-			'\t\t\tif (c > i) {',
-			'\t\t\t\twhile (d > 0) {',
-			'\t\t\t\t\tif (e > d) {',
-			'\t\t\t\t\t\ttotal += a && b ? c : d;',
-			'\t\t\t\t\t} else if (e < 0) {',
-			'\t\t\t\t\t\ttotal -= 1;',
-			'\t\t\t\t\t}',
-			'\t\t\t\t\td--;',
-			'\t\t\t\t}',
-			'\t\t\t}',
-			'\t\t}',
-			'\t}',
-			'\treturn total;',
-			'}'
-		].join('\n')
-	},
-	{
-		rule: 'no-duplicate-string',
-		severity: 'warn',
-		valid:
-			"const LABEL = 'duplicated-config-value';\nexport const values = [LABEL, LABEL, LABEL, LABEL];\n",
-		invalid:
-			"export const values = [\n\t'duplicated-config-value',\n\t'duplicated-config-value',\n\t'duplicated-config-value',\n\t'duplicated-config-value'\n];\n"
-	},
-	{
 		rule: 'no-invariant-returns',
-		valid:
-			'export function f(flag: boolean) {\n\tif (flag) {\n\t\treturn 1;\n\t}\n\treturn 2;\n}\n',
+		valid: [
+			'export function differentReturns(flag: boolean) {',
+			'\tif (flag) {',
+			'\t\treturn 1;',
+			'\t}',
+			'\treturn 2;',
+			'}',
+			'',
+			'export function implicitReturn(flag: boolean) {',
+			'\tif (flag) {',
+			'\t\treturn 1;',
+			'\t}',
+			'}',
+			'',
+			'export function throwsInstead(flag: boolean) {',
+			'\tif (flag) {',
+			'\t\treturn 1;',
+			'\t}',
+			"\tthrow new Error('fail');",
+			'}',
+			''
+		].join('\n'),
 		invalid:
 			'export function f(flag: boolean) {\n\tif (flag) {\n\t\treturn 1;\n\t}\n\treturn 1;\n}\n'
 	},
@@ -120,29 +107,35 @@ function fixtureSpecsFor(entry) {
 		{ file: `src/${entry.rule}.valid.ts`, content: entry.valid },
 		{ file: `src/${entry.rule}.invalid.ts`, content: entry.invalid },
 		{ file: `scripts/${entry.rule}.ts`, content: entry.invalid },
+		{ file: `src/scripts/${entry.rule}.ts`, content: entry.invalid },
 		{ file: `test/scripts/${entry.rule}.ts`, content: entry.invalid },
 		{ file: `test/${entry.rule}.test.ts`, content: entry.invalid }
 	];
 }
 
 let tmpDir = '';
-/** @type {Map<string, Set<number>>} */
+/** @type {Map<string, number[]>} */
 const eslintHits = new Map();
-/** @type {Map<string, Set<number>>} */
+/** @type {Map<string, number[]>} */
 const oxlintHits = new Map();
 
 /** @param {string} file @param {string} rule */
 const hitKey = (file, rule) => `${file}\0${rule}`;
 
-/** @param {Map<string, Set<number>>} map @param {string} file @param {string} rule @param {number} severity */
+/** @param {Map<string, number[]>} map @param {string} file @param {string} rule @param {number} severity */
 function recordHit(map, file, rule, severity) {
 	const key = hitKey(file, rule);
 	let sevs = map.get(key);
 	if (!sevs) {
-		sevs = new Set();
+		sevs = [];
 		map.set(key, sevs);
 	}
-	sevs.add(severity);
+	sevs.push(severity);
+}
+
+/** @param {Map<string, number[]>} map @param {string} file @param {string} rule */
+function hitsFor(map, file, rule) {
+	return [...(map.get(hitKey(file, rule)) ?? [])].sort((a, b) => a - b);
 }
 
 /**
@@ -169,11 +162,10 @@ function runOxlint(cwd) {
 
 before(async () => {
 	tmpDir = mkdtempSync(path.join(os.tmpdir(), 'dev-config-sonarjs-parity-'));
-	for (const dir of ['src', 'scripts', 'test', 'test/scripts']) {
+	const specs = CASES.flatMap(fixtureSpecsFor);
+	for (const dir of new Set(specs.map((s) => path.dirname(s.file)))) {
 		mkdirSync(path.join(tmpDir, dir), { recursive: true });
 	}
-
-	const specs = CASES.flatMap(fixtureSpecsFor);
 	for (const { file, content } of specs) {
 		writeFileSync(path.join(tmpDir, file), content);
 	}
@@ -227,27 +219,24 @@ describe('SonarJS fast-preset parity with ESLint', () => {
 	});
 
 	for (const entry of CASES) {
-		const expectedSev = entry.severity === 'warn' ? 1 : 2;
-
 		it(`sonarjs/${entry.rule} matches ESLint across valid, invalid, and scoped fixtures`, () => {
-			const validKey = hitKey(`src/${entry.rule}.valid.ts`, entry.rule);
-			const invalidKey = hitKey(`src/${entry.rule}.invalid.ts`, entry.rule);
+			const esInvalid = hitsFor(eslintHits, `src/${entry.rule}.invalid.ts`, entry.rule);
+			const esValid = hitsFor(eslintHits, `src/${entry.rule}.valid.ts`, entry.rule);
 
 			assert.ok(
-				eslintHits.get(invalidKey)?.has(expectedSev),
-				`ESLint did not report sonarjs/${entry.rule} (sev ${expectedSev}) on invalid fixture`
+				esInvalid.length > 0 && esInvalid.every((s) => s === 2),
+				`ESLint did not report sonarjs/${entry.rule} as error on invalid fixture; got ${JSON.stringify(esInvalid)}`
 			);
-			assert.equal(
-				eslintHits.get(validKey),
-				undefined,
+			assert.deepEqual(
+				esValid,
+				[],
 				`ESLint unexpectedly reported sonarjs/${entry.rule} on valid fixture`
 			);
 
 			for (const { file } of fixtureSpecsFor(entry)) {
-				const key = hitKey(file, entry.rule);
 				assert.deepEqual(
-					oxlintHits.get(key),
-					eslintHits.get(key),
+					hitsFor(oxlintHits, file, entry.rule),
+					hitsFor(eslintHits, file, entry.rule),
 					`Oxlint diverged from ESLint for sonarjs/${entry.rule} in ${file}`
 				);
 			}

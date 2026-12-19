@@ -226,13 +226,6 @@
 		"regexp/sort-flags": "error",
 		"regexp/strict": "error",
 		"regexp/use-ignore-case": "error",
-		"sonarjs/cognitive-complexity": ["warn", 15],
-		"sonarjs/no-duplicate-string": [
-			"warn",
-			{
-				"threshold": 4
-			}
-		],
 		"sonarjs/no-invariant-returns": "error",
 		"sonarjs/no-nested-functions": "error",
 		"sonarjs/no-nested-template-literals": "error",
@@ -314,9 +307,7 @@
 				"complexity": "off",
 				"no-magic-numbers": "off",
 				"import/no-cycle": "off",
-				"n/no-process-exit": "off",
-				"sonarjs/cognitive-complexity": "off",
-				"sonarjs/no-duplicate-string": "off"
+				"n/no-process-exit": "off"
 			}
 		},
 		{
@@ -350,14 +341,7 @@
 						"maxDepth": 5
 					}
 				],
-				"n/no-process-exit": "error",
-				"sonarjs/cognitive-complexity": ["warn", 15],
-				"sonarjs/no-duplicate-string": [
-					"warn",
-					{
-						"threshold": 4
-					}
-				]
+				"n/no-process-exit": "error"
 			}
 		},
 		{
@@ -383,9 +367,7 @@
 				"@davidteju/no-fixed-sleep": "error",
 				"@davidteju/poll-timeout-floor": "error",
 				"@davidteju/no-elapsed-time-assertion": "error",
-				"@davidteju/no-exact-timer-count": "error",
-				"sonarjs/cognitive-complexity": "off",
-				"sonarjs/no-duplicate-string": "off"
+				"@davidteju/no-exact-timer-count": "error"
 			}
 		}
 	]

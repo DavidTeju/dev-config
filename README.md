@@ -54,32 +54,32 @@ magic numbers, complexity, unused bindings (prefix unused parameters with `_`), 
 `jsPlugins`, it also runs Stylistic’s statement and class-member spacing rules,
 `@vitest/eslint-plugin` (under the `vitest-eslint` alias), `no-only-tests`, `eslint-plugin-regexp`,
 `eslint-plugin-n`, this package’s six non-typed custom rules (`no-ignored-error`, `no-throw`,
-`no-fixed-sleep`, `poll-timeout-floor`, `no-elapsed-time-assertion`, `no-exact-timer-count`), and a
-ten-rule deep-imported SonarJS plugin (`oxlint/sonarjs-plugin.mjs`: `cognitive-complexity`,
-`no-duplicate-string`, `no-invariant-returns`, `no-nested-functions`,
-`no-nested-template-literals`, `no-os-command-from-path`, `no-use-of-empty-return-value`,
-`publicly-writable-directories`, `super-linear-regex`, `use-type-alias`) with the same options and
-overrides as ESLint (`cognitive-complexity` and `no-duplicate-string` warn at 15 / threshold 4 and
-relax in tests and `scripts/`; `no-nested-functions` relaxes in tests). `@davidteju/no-throw` is
-enabled unconditionally in `fast.json` (with the same `panic.ts`, test, and `scripts/` relaxations
-as ESLint). Rules that need type information (`@davidteju/must-use-result`, typed SonarJS rules,
-typed `@davidteju/no-ignored-error` checks, and typed `@typescript-eslint/*` rules) and Svelte
-component/template rules stay CI-only.
+`no-fixed-sleep`, `poll-timeout-floor`, `no-elapsed-time-assertion`, `no-exact-timer-count`), and
+an eight-rule deep-imported SonarJS plugin (`oxlint/sonarjs-plugin.mjs`: `no-invariant-returns`,
+`no-nested-functions`, `no-nested-template-literals`, `no-os-command-from-path`,
+`no-use-of-empty-return-value`, `publicly-writable-directories`, `super-linear-regex`,
+`use-type-alias`) with the same overrides as ESLint (`no-nested-functions` relaxes in tests).
+`@davidteju/no-throw` is enabled unconditionally in `fast.json` (with the same `panic.ts`, test,
+and `scripts/` relaxations as ESLint). Rules that need type information
+(`@davidteju/must-use-result`, typed SonarJS rules, typed `@davidteju/no-ignored-error` checks, and
+typed `@typescript-eslint/*` rules) and Svelte component/template rules stay CI-only.
 
 ### ESLint-only SonarJS rules
 
-The fast preset deep-imports only the ten untyped SonarJS rules above (every untyped SonarJS rule
-that has fired as an error or warning in CI). Every other SonarJS rule enabled by `createConfig()`
-stays ESLint-only for one of three reasons:
+The fast preset deep-imports only the eight untyped SonarJS error rules above (every untyped
+SonarJS error rule that has fired in CI). Every other SonarJS rule enabled by `createConfig()` stays
+ESLint-only for one of three reasons:
 
-- **Untyped rules kept ESLint-only to stay within the ~10 s loaded local lint budget (104 rules; none
-  have fired in CI):**
-  - _Reaching-definitions dataflow over `CodePathAnalyzer` (2 rules, highest per-rule JS-plugin cost):_
-    `no-dead-store`, `no-redundant-assignments`.
-  - _4.2.3 JSX-only addition (1 rule, absent in `eslint-plugin-sonarjs` 4.2.2):_
+- **Untyped rules kept ESLint-only to stay within the ~10 s loaded local lint budget (106 rules):**
+  - _Warning-only rules that have never bounced a PR and were the costliest part of app lint (2
+    rules):_ `cognitive-complexity`, `no-duplicate-string`.
+  - _Reaching-definitions dataflow over `CodePathAnalyzer` (2 rules, highest per-rule JS-plugin
+    cost; never fired in CI):_ `no-dead-store`, `no-redundant-assignments`.
+  - _4.2.3 JSX-only addition (1 rule, absent in `eslint-plugin-sonarjs` 4.2.2; never fired in CI):_
     `links-identical-texts-different-targets`.
-  - _Other top-level untyped rules (79 rules; also note Oxlint's strict TS parser rejects
-    `future-reserved-words` identifiers as syntax errors on `.ts` modules before rules run):_
+  - _Other top-level untyped rules (79 rules; none have fired in CI; also note Oxlint's strict TS
+    parser rejects `future-reserved-words` identifiers as syntax errors on `.ts` modules before
+    rules run):_
     `block-scoped-var`, `call-argument-line`, `class-name`, `comma-or-logical-or-case`,
     `constructor-for-side-effects`, `content-length`, `content-security-policy`,
     `cookie-no-httponly`, `cors`, `csrf`, `dynamically-constructed-templates`,

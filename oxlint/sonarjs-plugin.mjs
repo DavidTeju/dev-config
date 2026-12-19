@@ -1,8 +1,6 @@
-import { rule as noDuplicateString } from 'eslint-plugin-sonarjs/cjs/S1192/rule.js';
 import { rule as noNestedFunctions } from 'eslint-plugin-sonarjs/cjs/S2004/rule.js';
 import { rule as noInvariantReturns } from 'eslint-plugin-sonarjs/cjs/S3516/rule.js';
 import { rule as noUseOfEmptyReturnValue } from 'eslint-plugin-sonarjs/cjs/S3699/rule.js';
-import { rule as cognitiveComplexity } from 'eslint-plugin-sonarjs/cjs/S3776/rule.js';
 import { rule as noOsCommandFromPath } from 'eslint-plugin-sonarjs/cjs/S4036/rule.js';
 import { rule as useTypeAlias } from 'eslint-plugin-sonarjs/cjs/S4323/rule.js';
 import { rule as noNestedTemplateLiterals } from 'eslint-plugin-sonarjs/cjs/S4624/rule.js';
@@ -16,8 +14,6 @@ import { rule as superLinearRegex } from 'eslint-plugin-sonarjs/cjs/S8786/rule.j
 export default {
 	meta: { name: 'sonarjs' },
 	rules: {
-		'cognitive-complexity': cognitiveComplexity,
-		'no-duplicate-string': noDuplicateString,
 		'no-invariant-returns': noInvariantReturns,
 		'no-nested-functions': noNestedFunctions,
 		'no-nested-template-literals': noNestedTemplateLiterals,

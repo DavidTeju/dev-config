@@ -374,8 +374,8 @@ export async function createConfig(options = {}) {
 			...(framework === 'nextjs' ? {} : disabledSonarReactRules),
 			...(framework === 'svelte' || framework === 'nextjs' ? {} : disabledSonarBrowserOnlyRules),
 			...disabledSonarTestOnlyRules,
-			'sonarjs/cognitive-complexity': fast.rules['sonarjs/cognitive-complexity'],
-			'sonarjs/no-duplicate-string': fast.rules['sonarjs/no-duplicate-string'],
+			'sonarjs/cognitive-complexity': ['warn', 15],
+			'sonarjs/no-duplicate-string': ['warn', { threshold: 4 }],
 			// `void` is how code discards on purpose: a Result (must-use-result), a promise
 			// (no-floating-promises), or a read that Svelte 5's $effect tracks as a dependency.
 			'sonarjs/void-use': 'off',
