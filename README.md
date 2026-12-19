@@ -140,7 +140,8 @@ Every DavidTeju project depends on `@davidteju/dev-config`: `angel-checkin`, `be
 `mini-rube`, `peronal_budget_tracking`, `todoist-notion-sync`, `undocu_info`, `sf-housing-search`,
 and `weekday-meals` track `github:DavidTeju/dev-config` unpinned (picking up releases on their next
 `npm install` or lockfile update), while `ori-mobile` pins a release tag. Only `ori-mobile` extends
-`./oxlint/fast` and `./oxlint/typed`; ESLint-only consumers are unaffected by Oxlint preset changes.
+`./oxlint/fast` and `./oxlint/typed`. ESLint-only consumers are unaffected by the SonarJS entries
+moving to the fast preset, though `eslint/config.mjs` still takes some rule options from `fast.json`.
 
 Use the typed preset directly with `-c` as shown. If you extend it, set
 `options.typeAware` in your root config too. Use a project with `strictNullChecks` enabled.
