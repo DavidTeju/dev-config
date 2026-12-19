@@ -46,22 +46,102 @@ oxlint -c node_modules/@davidteju/dev-config/oxlint/typed.json .
 ```
 
 Both check JavaScript, TypeScript and Svelte scripts. The fast preset matches the non-typed
-ESLint policy (excluding Svelte templates and the rest of SonarJS): native correctness, TypeScript
-strictness (no `any`, no non-null assertions, no type casts outside `unchecked.ts` and test
-helpers), import hygiene (`no-cycle`, `no-self-import`, `no-duplicates`), magic numbers,
-complexity, unused bindings (prefix unused parameters with `_`), nested ternaries (except in
-TypeScript CLI scripts), parameter reassignment and type-only imports. Through Oxlint `jsPlugins`,
-it also runs Stylistic’s statement and class-member spacing rules, `@vitest/eslint-plugin` (under
-the `vitest-eslint` alias), `no-only-tests`, `eslint-plugin-regexp`, `eslint-plugin-n`, this
-package’s six non-typed custom rules (`no-ignored-error`, `no-throw`, `no-fixed-sleep`,
-`poll-timeout-floor`, `no-elapsed-time-assertion`, `no-exact-timer-count`), and a five-rule
-deep-imported SonarJS plugin (`oxlint/sonarjs-plugin.mjs`: `super-linear-regex`,
-`no-os-command-from-path`, `no-nested-functions`, `no-nested-template-literals`, `use-type-alias`)
-with the same options and overrides as ESLint. `@davidteju/no-throw` is enabled unconditionally in
-`fast.json` (with the same `panic.ts`, test, and `scripts/` relaxations as ESLint). Rules that need
-type information (`@davidteju/must-use-result`, `sonarjs/no-alphabetical-sort`, typed
-`@davidteju/no-ignored-error` checks, and typed `@typescript-eslint/*` rules) and Svelte
-component/template rules stay CI-only. Unsafe optional chaining remains a warning.
+ESLint policy (excluding Svelte templates and ESLint-only SonarJS rules listed below): native
+correctness, TypeScript strictness (no `any`, no non-null assertions, no type casts outside
+`unchecked.ts` and test helpers), import hygiene (`no-cycle`, `no-self-import`, `no-duplicates`),
+magic numbers, complexity, unused bindings (prefix unused parameters with `_`), nested ternaries
+(except in TypeScript CLI scripts), parameter reassignment and type-only imports. Through Oxlint
+`jsPlugins`, it also runs Stylistic’s statement and class-member spacing rules,
+`@vitest/eslint-plugin` (under the `vitest-eslint` alias), `no-only-tests`, `eslint-plugin-regexp`,
+`eslint-plugin-n`, this package’s six non-typed custom rules (`no-ignored-error`, `no-throw`,
+`no-fixed-sleep`, `poll-timeout-floor`, `no-elapsed-time-assertion`, `no-exact-timer-count`), and
+an eight-rule deep-imported SonarJS plugin (`oxlint/sonarjs-plugin.mjs`: `no-invariant-returns`,
+`no-nested-functions`, `no-nested-template-literals`, `no-os-command-from-path`,
+`no-use-of-empty-return-value`, `publicly-writable-directories`, `super-linear-regex`,
+`use-type-alias`) with the same overrides as ESLint (`no-nested-functions` relaxes in tests).
+`@davidteju/no-throw` is enabled unconditionally in `fast.json` (with the same `panic.ts`, test,
+and `scripts/` relaxations as ESLint). Rules that need type information
+(`@davidteju/must-use-result`, typed SonarJS rules, typed `@davidteju/no-ignored-error` checks, and
+typed `@typescript-eslint/*` rules) and Svelte component/template rules stay CI-only.
+
+### ESLint-only SonarJS rules
+
+The fast preset deep-imports only the eight untyped SonarJS error rules above (every untyped
+SonarJS error rule that has fired in CI). Every other SonarJS rule enabled by `createConfig()` stays
+ESLint-only for one of three reasons:
+
+- **Untyped rules kept ESLint-only to stay within the ~10 s loaded local lint budget (106 rules):**
+  - _Warning-only rules that have never bounced a PR and were the costliest part of app lint (2
+    rules):_ `cognitive-complexity`, `no-duplicate-string`.
+  - _Reaching-definitions dataflow over `CodePathAnalyzer` (2 rules, highest per-rule JS-plugin
+    cost; never fired in CI):_ `no-dead-store`, `no-redundant-assignments`.
+  - _4.2.3 JSX-only addition (1 rule, absent in `eslint-plugin-sonarjs` 4.2.2; never fired in CI):_
+    `links-identical-texts-different-targets`.
+  - _Other top-level untyped rules (79 rules; none have fired in CI; also note Oxlint's strict TS
+    parser rejects `future-reserved-words` identifiers as syntax errors on `.ts` modules before
+    rules run):_
+    `block-scoped-var`, `call-argument-line`, `class-name`, `comma-or-logical-or-case`,
+    `constructor-for-side-effects`, `content-length`, `content-security-policy`,
+    `cookie-no-httponly`, `cors`, `csrf`, `dynamically-constructed-templates`,
+    `encryption-secure-mode`, `file-permissions`, `file-uploads`, `fixme-tag`,
+    `for-loop-increment-sign`, `function-inside-loop`, `future-reserved-words`,
+    `hardcoded-secret-signatures`, `hashing`, `inconsistent-function-call`, `insecure-cookie`,
+    `insecure-jwt-token`, `label-position`, `link-with-target-blank`, `max-switch-cases`,
+    `misplaced-loop-counter`, `no-all-duplicated-branches`, `no-case-label-in-switch`,
+    `no-clear-text-protocols`, `no-default-utility-imports`, `no-duplicated-branches`,
+    `no-element-overwrite`, `no-empty-collection`, `no-equals-in-for-termination`,
+    `no-floating-point-equality`, `no-global-this`, `no-gratuitous-expressions`,
+    `no-hardcoded-ip`, `no-hardcoded-passwords`, `no-hardcoded-secrets`,
+    `no-identical-conditions`, `no-identical-expressions`, `no-identical-functions`,
+    `no-internal-api-use`, `no-inverted-boolean-check`, `no-labels`, `no-mime-sniff`,
+    `no-nested-assignment`, `no-primitive-wrappers`, `no-redundant-boolean`, `no-redundant-jump`,
+    `no-referrer-policy`, `no-same-line-conditional`, `no-session-cookies-on-static-assets`,
+    `no-unenclosed-multiline-block`, `no-unthrown-error`, `no-unused-collection`,
+    `no-useless-increment`, `no-weak-cipher`, `no-weak-keys`, `non-existent-operator`,
+    `prefer-default-last`, `prefer-promise-shorthand`, `prefer-single-boolean-return`,
+    `prefer-type-guard`, `prefer-while`, `production-debug`, `pseudo-random`,
+    `public-static-readonly`, `redundant-type-aliases`, `session-regeneration`, `stateful-regex`,
+    `strict-transport-security`, `todo-tag`, `unverified-certificate`, `unverified-hostname`,
+    `updated-loop-counter`, `weak-ssl`.
+  - _Test-scoped untyped rules (22 rules; under Oxlint's reused `sourceCode` wrapper these also
+    require per-file `clearFileCaches()` resets for `eslint-plugin-sonarjs`'s file-import cache):_
+    `async-test-assertions`, `hooks-before-test-cases`, `inverted-assertion-arguments`,
+    `no-debug-commands-in-ui-tests`, `no-duplicate-parameterized-test-case`,
+    `no-duplicate-test-title`, `no-empty-parameterized-test-dataset`, `no-empty-test-file`,
+    `no-empty-test-title`, `no-forced-browser-interaction`, `no-incomplete-assertions`,
+    `no-interpolation-in-inline-snapshots`, `no-same-argument-assert`, `no-trivial-assertions`,
+    `parameterized-tests`, `prefer-specific-assertions`, `stable-tests`,
+    `synchronous-suite-callback`, `test-check-exception`,
+    `testing-library-prefer-query-by-disappearance`, `testing-library-query-assertion`,
+    `vitest-mock-at-module-scope`.
+- **Typed rules (`meta.docs.requiresTypeChecking: true`, 34 rules — require TypeScript type
+  information):**
+  - _Top-level (29 rules):_ `anchor-precedence`, `arguments-order`, `array-callback-without-return`,
+    `bitwise-operators`, `concise-regex`, `disabled-auto-escaping`, `dompurify-unsafe-config`,
+    `empty-string-repetition`, `existing-groups`, `index-of-compare-to-positive-number`,
+    `no-alphabetical-sort`, `no-associative-arrays`, `no-collection-size-mischeck`,
+    `no-empty-after-reluctant`, `no-ignored-return`, `no-in-misuse`,
+    `no-misleading-array-reverse`, `no-redundant-optional`, `no-selector-parameter`,
+    `no-small-switch`, `no-try-promise`, `no-undefined-argument`, `no-useless-intersection`,
+    `post-message`, `prefer-regexp-exec`, `reduce-initial-value`, `regex-complexity`, `slow-regex`,
+    `sql-queries`.
+  - _Test-scoped (2 rules):_ `no-incompatible-assertion-types`, `synchronous-exception-assertions`.
+  - _Browser-only (1 rule, active under `framework: 'svelte'` or `'nextjs'`):_
+    `disabled-resource-integrity`.
+  - _React/JSX (2 rules, active under `framework: 'nextjs'`):_ `jsx-no-leaked-render`,
+    `prefer-read-only-props`.
+- **React/JSX untyped rules (4 rules, active only under `framework: 'nextjs'`):**
+  `no-hook-setter-in-body`, `no-uniq-key`, `no-useless-react-setstate`, `object-alt-content`.
+
+### Consumers
+
+Every DavidTeju project depends on `@davidteju/dev-config`: `angel-checkin`, `bedroom-planner`,
+`claude-inspector`, `deep-research-graph`, `flight-statistics`, `ethno-party`, `knowledge-graph`,
+`mini-rube`, `peronal_budget_tracking`, `todoist-notion-sync`, `undocu_info`, `sf-housing-search`,
+and `weekday-meals` track `github:DavidTeju/dev-config` unpinned (picking up releases on their next
+`npm install` or lockfile update), while `ori-mobile` pins a release tag. Only `ori-mobile` extends
+`./oxlint/fast` and `./oxlint/typed`. ESLint-only consumers are unaffected by the SonarJS entries
+moving to the fast preset, though `eslint/config.mjs` still takes some rule options from `fast.json`.
 
 Use the typed preset directly with `-c` as shown. If you extend it, set
 `options.typeAware` in your root config too. Use a project with `strictNullChecks` enabled.

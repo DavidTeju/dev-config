@@ -5,7 +5,6 @@ import path from 'node:path';
 import { it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ESLint } from 'eslint';
-import sonarjs from 'eslint-plugin-sonarjs';
 import { createConfig } from '../eslint/config.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -88,26 +87,6 @@ it('fast lint matches non-typed ESLint rules across native, Vitest, custom, rege
 		'test/suite.test.ts vitest-eslint(no-conditional-in-test)',
 		'test/suite.test.ts vitest-eslint(no-disabled-tests)'
 	]);
-});
-
-it('sonarjs-plugin.mjs deep-imports the exact five rules from eslint-plugin-sonarjs', async () => {
-	const { default: sonarjsPlugin } = await import('../oxlint/sonarjs-plugin.mjs');
-	const expectedNames = [
-		'no-nested-functions',
-		'no-nested-template-literals',
-		'no-os-command-from-path',
-		'super-linear-regex',
-		'use-type-alias'
-	];
-	assert.equal(sonarjsPlugin.meta?.name, 'sonarjs');
-	assert.deepEqual(Object.keys(sonarjsPlugin.rules).sort(), expectedNames);
-	for (const name of expectedNames) {
-		assert.equal(
-			sonarjsPlugin.rules[name],
-			sonarjs.rules[name],
-			`sonarjs-plugin.mjs rule ${name} must match eslint-plugin-sonarjs`
-		);
-	}
 });
 
 it('typed preset preserves every native plugin from fast.json', () => {

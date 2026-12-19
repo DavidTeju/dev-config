@@ -226,9 +226,12 @@
 		"regexp/sort-flags": "error",
 		"regexp/strict": "error",
 		"regexp/use-ignore-case": "error",
+		"sonarjs/no-invariant-returns": "error",
 		"sonarjs/no-nested-functions": "error",
 		"sonarjs/no-nested-template-literals": "error",
 		"sonarjs/no-os-command-from-path": "error",
+		"sonarjs/no-use-of-empty-return-value": "error",
+		"sonarjs/publicly-writable-directories": "error",
 		"sonarjs/super-linear-regex": "error",
 		"sonarjs/use-type-alias": "error"
 	},
